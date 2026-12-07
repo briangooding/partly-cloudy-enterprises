@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +100,27 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 .tl li.past:not(.done) .d{color:var(--warn)}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
 .note{font-size:13px;color:var(--mist)}
+.m.sel{box-shadow:inset 3px 0 0 var(--acc);padding-left:16px;background:var(--soft)}
+.reel{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:32px;margin-top:20px}
+.phone{aspect-ratio:9/16;border:1px solid var(--ink);background:linear-gradient(var(--fogT),var(--fogB));display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:sticky;top:16px}
+#reelTitle{margin-top:0}
+.phone .pt{font-size:13px;color:var(--ink)}
+.phone b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--acc)}
+.phone p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--ink)}
+.phone .mu{font-size:13px;color:var(--ink);border-top:1px solid var(--ink);padding-top:8px}
+.strip{display:flex;height:52px;border:1px solid var(--ink);margin:20px 0 6px}
+.strip button{flex:1 1 0;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid var(--bg);background:var(--soft);font-size:13px;color:var(--ink)}
+.strip button:last-child{border-right:0}
+.strip button.Peak{background:var(--acc);color:var(--on-acc)}
+.strip button.Open,.strip button.Resolve{background:var(--line)}
+.strip button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mist);font-variant-numeric:tabular-nums}
+.shots{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.shots li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.shots .tm{font-variant-numeric:tabular-nums;color:var(--mist);white-space:nowrap}
+.shots b{font-weight:600}
+.pjr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px;align-items:end;padding:8px 0 16px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.reel{grid-template-columns:minmax(0,1fr)}.phone{position:static;width:min(220px,100%);margin:0 auto}}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
@@ -147,7 +168,7 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 
   <main class="main">
     <nav class="tabs" aria-label="Sections">
-      <a href="#match">Audiences</a><a href="#pitch">Pitch writer</a><a href="#campaign">Campaign</a><a href="#plan">Release plan</a>
+      <a href="#match">Audiences</a><a href="#pitch">Pitch writer</a><a href="#reels">Photo reels</a><a href="#campaign">Campaign</a><a href="#plan">Release plan</a>
     </nav>
 
     <section class="view" id="v-match">
@@ -184,6 +205,32 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
       <h2>Release plan</h2>
       <p class="note" id="planNote"></p>
       <ul class="tl" id="plan"></ul>
+    </section>
+
+    <section class="view" id="v-reels">
+      <h2>Photo reels</h2>
+      <p class="note">A 9:16 reel plan for the photo project whose mood best matches this track. Pick another under All pairings. Project moods are starting guesses; adjust them under Edit projects.</p>
+      <div class="reel">
+        <div><div class="phone" id="phone" aria-live="polite"></div></div>
+        <div>
+          <h2 id="reelTitle"></h2>
+          <div class="row2">
+            <div><label for="r-len">Reel length</label><select id="r-len"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div>
+            <div><label for="r-bpm">Tempo in BPM (optional)</label><input id="r-bpm" type="number" min="40" max="200" inputmode="numeric" placeholder="Cuts follow the mood"></div>
+          </div>
+          <div class="strip" id="strip" role="group" aria-label="Cut timeline"></div>
+          <div class="ticks" id="ticks"></div>
+          <p class="note" id="pace"></p>
+          <ol class="shots" id="shots"></ol>
+          <label for="capOut">Caption</label>
+          <pre class="out" id="capOut"></pre>
+          <div class="tools"><button class="pri" id="copyCap" type="button">Copy caption</button></div>
+          <p class="note" id="sendTo"></p>
+        </div>
+      </div>
+      <h2 style="margin-top:40px">All pairings</h2>
+      <div class="list" id="pairs"></div>
+      <details><summary>Edit projects</summary><div id="pjList"></div><button type="button" id="pjAdd" style="margin-top:12px">Add project</button></details>
     </section>
   </main>
 </div>
@@ -224,7 +271,15 @@ const fmt=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 
-const sample=()=>({sample:true,
+const PJ0=()=>[
+ {id:"highlands",name:"Central Highlands",themes:"mountains, fog, roads, landscape",x:30,y:38},
+ {id:"village",name:"Village Edition",themes:"village life, everyday, warm light, people",x:24,y:62},
+ {id:"memories",name:"Slipping Memories",themes:"memory, blur, dusk, nostalgia",x:34,y:24},
+ {id:"chapter",name:"A New Chapter",themes:"beginnings, morning, open light, roads",x:46,y:78},
+ {id:"lotto",name:"Lotto People",themes:"street portraits, people, chance, city",x:56,y:56},
+ {id:"machines",name:"Stoic Machines",themes:"machines, industry, metal, stillness",x:70,y:28},
+ {id:"odonata",name:"Odonata",themes:"dragonflies, water, nature, macro, light",x:18,y:72}];
+const sample=()=>({sample:true,projects:PJ0(),reel:{len:30,bpm:"",p:null},
  track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",date:iso(addD(today(),24)),link:"",x:38,y:34,tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
  rows:[
   {o:"Quiet Focus playlist",c:"curators",d:iso(addD(today(),-9)),s:"Sent"},
@@ -235,6 +290,7 @@ const sample=()=>({sample:true,
 let S;
 try{S=JSON.parse(localStorage.getItem("atmos")||"null")}catch(e){S=null}
 if(!S||!S.track)S=sample();
+if(!S.projects)S.projects=PJ0();if(!S.reel)S.reel={len:30,bpm:"",p:null};
 const save=()=>{try{localStorage.setItem("atmos",JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast("Copy was blocked; select the text instead")}};
@@ -353,7 +409,54 @@ $("plan").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.done[
 $("tags").innerHTML=TAGS.map(t=>`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
 const F={title:"f-title",artist:"f-artist",len:"f-len",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story"};
 const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value);$("sampleNote").hidden=!S.sample};
-const refresh=()=>{drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();save()};
+// ---------- photo reels ----------
+const mw=(x,y)=>`${x<35?"still":x<65?"slowly building":"tense"}, ${y<35?"nocturnal":y<65?"half-lit":"luminous"}`;
+const words=t=>new Set(String(t||"").toLowerCase().match(/[a-z]+/g)||[]);
+const pjScore=p=>{const T=S.track,mood=1-Math.min(Math.hypot(p.x-T.x,p.y-T.y)/100,1);const tw=words([T.title,T.story,T.inst,T.tags.join(" ")].join(" "));const hit=[...words(p.themes)].filter(w=>w.length>3&&tw.has(w)).length;return Math.round((.8*mood+.2*Math.min(hit/2,1))*100)};
+const pjRanked=()=>S.projects.map(p=>({...p,s:pjScore(p)})).sort((a,b)=>b.s-a.s);
+const mmss=v=>{const t=Math.round(v);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+const ROLE={Open:"Your widest, quietest frame. Let the first notes breathe.",Detail:"A close texture: hands, surfaces, water, grain.",Wide:"A place, or a figure small in the frame.",Peak:"The project's strongest image. Land it on the biggest swell.",Resolve:"An image with empty space. Fade out with the music."};
+let shotSel=0;
+const reelPlan=()=>{const T=S.track,L0=+S.reel.len||30,b=+S.reel.bpm,beat=b>=40&&b<=200;
+ let bars=T.x<35?4:T.x<65?2:1,hold;
+ if(beat){hold=bars*240/b;while(hold>7&&bars>1){bars/=2;hold/=2}while(hold<1.5){bars*=2;hold*=2}}else hold=4.5-T.x/100*3;
+ const U=Math.max(4,Math.round(L0/hold)),n=beat?U-1:U,pk=Math.min(n-2,Math.round(n*.66));
+ // on the beat every shot is whole holds (the peak gets two); off the beat, open, peak and resolve linger a little
+ const w=[...Array(n)].map((_,i)=>beat?(i===pk?2:1):(i===0?1.4:i===pk?1.5:i===n-1?1.3:1)),tot=w.reduce((x,c)=>x+c,0);
+ const L=beat?U*hold:L0;
+ let t=0;const shots=w.map((v,i)=>{const role=i===0?"Open":i===pk?"Peak":i===n-1?"Resolve":i%2?"Detail":"Wide";const d=beat?v*hold:v/tot*L,sh={role,start:t,dur:d};t+=d;return sh});
+ return {shots,hold,bars,b:beat?b:0,L,L0}};
+const renderReels=()=>{
+ const R=pjRanked();if(!S.reel.p||!S.projects.some(p=>p.id===S.reel.p))S.reel.p=R[0]?.id||null;
+ $("pairs").innerHTML=R.map(p=>`<article class="m${p.id===S.reel.p?" sel":""}"><div class="pct">${p.s}%</div><div><h3>${esc(p.name)}</h3><p>${esc(p.themes)}</p><div class="meta">${mw(p.x,p.y)}</div></div><div class="act"><button type="button" data-pj="${esc(p.id)}" aria-pressed="${p.id===S.reel.p}">${p.id===S.reel.p?"Planned below":"Plan reel"}</button></div></article>`).join("")||`<p class="note">No photo projects yet. Add one under Edit projects.</p>`;
+ const P=S.projects.find(p=>p.id===S.reel.p),T=S.track;
+ if(!P){$("reelTitle").textContent="";$("strip").innerHTML="";$("shots").innerHTML="";$("phone").innerHTML="";$("capOut").textContent="";return}
+ const plan=reelPlan();if(shotSel>=plan.shots.length)shotSel=0;
+ $("reelTitle").textContent=`${P.name} × ${T.title||"your track"}`;
+ $("r-len").value=String(plan.L0);if(document.activeElement!==$("r-bpm"))$("r-bpm").value=S.reel.bpm;
+ $("strip").innerHTML=plan.shots.map((x,i)=>`<button type="button" class="${x.role}" style="flex-grow:${x.dur.toFixed(2)}" data-shot="${i}" aria-pressed="${i===shotSel}" aria-label="Shot ${i+1}, ${x.role}, ${mmss(x.start)}">${i+1}</button>`).join("");
+ $("ticks").innerHTML=`<span>0:00</span><span>${mmss(plan.L/2)}</span><span>${mmss(plan.L)}</span>`;
+ $("pace").textContent=plan.b?`${plan.shots.length} photos. At ${plan.b} BPM, cut every ${plan.bars} bar${plan.bars>1?"s":""} (about ${plan.hold.toFixed(1)} seconds) so changes land on the downbeat; the peak holds for twice that. The reel runs ${plan.L.toFixed(1)} seconds so it ends on a bar line.`:`${plan.shots.length} photos, about ${plan.hold.toFixed(1)} seconds each: ${T.x<35?"long holds suit a still track":T.x<65?"a patient pace for a building track":"quicker cuts for a tense track"}. Add the BPM to land cuts on the beat.`;
+ $("shots").innerHTML=plan.shots.map((x,i)=>`<li><span class="tm">${mmss(x.start)} to ${mmss(x.start+x.dur)}</span><span><b>${i+1}. ${x.role}.</b> ${ROLE[x.role]}</span></li>`).join("");
+ const cur=plan.shots[shotSel];
+ $("phone").innerHTML=`<div class="pt">${esc(P.name)}</div><div><b>${cur.role}</b><p>${ROLE[cur.role]}</p><p class="tm">${mmss(cur.start)} to ${mmss(cur.start+cur.dur)}</p></div><div class="mu">Music: ${esc(T.artist||"Artist")}, ${esc(T.title||"Track")}</div>`;
+ const tags=[...T.tags.map(t=>t.replace(/[^a-z]/g,"")),...[...words(P.themes)].filter(w=>w.length>3).slice(0,3),"photography","cinematicphotography","photoseries"];
+ const m=mw(T.x,T.y);
+ $("capOut").textContent=`${P.name}, set to "${T.title||"my new track"}". ${m.charAt(0).toUpperCase()+m.slice(1)}.${T.story?"\n\n"+T.story:""}\n\nPhotographs: ${P.name}\nMusic: ${T.artist||""}${T.artist?", ":""}${T.title||""}${T.link?"\n"+T.link:""}\n\n${[...new Set(tags)].map(t=>"#"+t).join(" ")}`;
+ const to=ranked().filter(c=>["creators","collab","community"].includes(c.k)).slice(0,3).map(c=>c.n);
+ $("sendTo").textContent=`Export at 1080 × 1920. Besides your own feed, the reel doubles as a pitch for: ${to.join(", ")}.`;
+};
+const renderPjEdit=()=>{$("pjList").innerHTML=S.projects.map((p,i)=>`<div class="pjr"><div><label for="pj-${i}-name">Project</label><input id="pj-${i}-name" data-i="${i}" data-f="name" value="${esc(p.name)}"></div><div><label for="pj-${i}-themes">Themes</label><input id="pj-${i}-themes" data-i="${i}" data-f="themes" value="${esc(p.themes)}"></div><div><label for="pj-${i}-x">Calm to tense</label><input type="range" min="0" max="100" id="pj-${i}-x" data-i="${i}" data-f="x" value="${p.x}"></div><div><label for="pj-${i}-y">Dark to luminous</label><input type="range" min="0" max="100" id="pj-${i}-y" data-i="${i}" data-f="y" value="${p.y}"></div><div><button type="button" data-rm="${i}" style="width:100%">Remove</button></div></div>`).join("")};
+$("pjList").addEventListener("input",e=>{const {i,f}=e.target.dataset;if(i==null)return;S.projects[i][f]=(f==="x"||f==="y")?+e.target.value:e.target.value;save();renderReels()});
+$("pjList").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i!=null){const g=S.projects.splice(i,1)[0];save();renderPjEdit();renderReels();toast(`Removed ${g.name}`)}});
+$("pjAdd").addEventListener("click",()=>{S.projects.push({id:"p"+Date.now(),name:"New project",themes:"",x:50,y:50});save();renderPjEdit();renderReels();$(`pj-${S.projects.length-1}-name`).select()});
+$("pairs").addEventListener("click",e=>{const id=e.target.closest("button")?.dataset.pj;if(id){S.reel.p=id;shotSel=0;save();renderReels();$("reelTitle").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}});
+$("strip").addEventListener("click",e=>{const i=e.target.dataset.shot;if(i!=null){shotSel=+i;renderReels()}});
+$("r-len").addEventListener("change",e=>{S.reel.len=+e.target.value;save();renderReels()});
+$("r-bpm").addEventListener("input",e=>{S.reel.bpm=e.target.value;save();renderReels()});
+$("copyCap").addEventListener("click",()=>copy($("capOut").textContent,"Caption copied"));
+
+const refresh=()=>{drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();renderReels();save()};
 document.querySelector(".sheet").addEventListener("input",e=>{
  const k=Object.keys(F).find(k=>F[k]===e.target.id);
  if(k)S.track[k]=(k==="x"||k==="y")?+e.target.value:e.target.value;
@@ -365,10 +468,10 @@ $("a-date").value=iso(today());
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
 $("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
- S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:""},rows:[],done:{}};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
+ S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:""},rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
 
 // ---------- routing ----------
-const VIEWS=["match","pitch","campaign","plan"];
+const VIEWS=["match","pitch","reels","campaign","plan"];
 const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"match";
  for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
  for(const a of document.querySelectorAll(".tabs a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
@@ -382,7 +485,7 @@ let mode="light";try{mode=localStorage.getItem("atmos-mode")||"light"}catch(e){}
 setMode(mode);
 document.querySelector(".modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.mode;if(m)setMode(m)});
 
-fillSheet();route();refresh();renderRows();
+fillSheet();renderPjEdit();route();refresh();renderRows();
 }
 </script>
 </body>
