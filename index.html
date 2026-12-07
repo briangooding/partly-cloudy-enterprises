@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Data can be linked to a Google Sheet that stays in sync. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,12 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 .tl input{width:20px;min-height:20px;height:20px;margin-top:4px;accent-color:var(--acc)}
 .tl li.done .t{opacity:.45;text-decoration:line-through}
 .tl li.past:not(.done) .d{color:var(--warn)}
+.sync{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:24px}
+.sync .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.sync.on .dot{background:var(--acc)}.sync.err .dot{background:var(--warn)}
+.sync span{flex:1 1 220px}
+.steps{margin:0;padding-left:22px}.steps li{padding:6px 0 10px}.steps li::marker{font-weight:600}
+pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
 .note{font-size:13px;color:var(--mist)}
 .kw{display:grid;gap:8px;justify-items:start}
@@ -174,7 +180,7 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 
   <main class="main">
     <nav class="tabs" aria-label="Sections">
-      <a href="#match">Audiences</a><a href="#pitch">Pitch writer</a><a href="#reels">Photo reels</a><a href="#campaign">Campaign</a><a href="#plan">Release plan</a>
+      <a href="#match">Audiences</a><a href="#pitch">Pitch writer</a><a href="#reels">Photo reels</a><a href="#campaign">Campaign</a><a href="#plan">Release plan</a><a href="#sheet">Google Sheet</a>
     </nav>
 
     <section class="view" id="v-match">
@@ -211,6 +217,23 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
       <h2>Release plan</h2>
       <p class="note" id="planNote"></p>
       <ul class="tl" id="plan"></ul>
+    </section>
+
+    <section class="view" id="v-sheet">
+      <h2>Google Sheet</h2>
+      <p>Link a Google Sheet you own and it stays in step with the app. Changes here reach the sheet a few seconds later. Edits in the sheet, such as a new status or a new submission row, come back when you open the app, return to it, or once a minute.</p>
+      <div class="sync" id="syncBar"><i class="dot"></i><span id="syncState">Not linked yet.</span><button type="button" id="syncNow">Sync now</button><button type="button" id="unlink">Unlink</button></div>
+      <div id="setup">
+        <ol class="steps">
+          <li>Make a new sheet at <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and give it a name.</li>
+          <li>In the sheet, open <b>Extensions › Apps Script</b>. Delete the sample code, paste this script and press Save.<div class="tools" style="margin-top:8px"><button class="pri" type="button" id="copyGs">Copy script</button></div></li>
+          <li>Choose <b>Deploy › New deployment</b>, pick type <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. Google warns that the app isn't verified because you wrote it yourself: choose <b>Advanced › Go to project</b> and <b>Allow</b>.</li>
+          <li>Copy the <b>Web app URL</b> (it ends in /exec) and paste it here.
+            <div class="kw" style="margin-top:8px"><label for="gsUrl" style="margin:0">Web app URL</label><input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><button class="pri" type="button" id="linkGs">Link sheet</button></div></li>
+        </ol>
+      </div>
+      <p class="note">The script carries a private key made in this browser, and only this browser stores the link and key, never the website. Keep the URL to yourself. When the sheet already has data, the newest edit of each campaign row wins, and the newer of the two versions wins for the track sheet, projects and plan. Start fresh also clears the linked sheet. If you ever change the script, deploy it again with <b>Manage deployments › Edit › New version</b> so the URL stays the same.</p>
+      <details><summary>Show the script</summary><pre class="code" id="gsCode"></pre></details>
     </section>
 
     <section class="view" id="v-reels">
@@ -302,7 +325,12 @@ let S;
 try{S=JSON.parse(localStorage.getItem("atmos")||"null")}catch(e){S=null}
 if(!S||!S.track)S=sample();
 if(!S.projects)S.projects=PJ0();if(!S.reel)S.reel={len:30,bpm:"",p:null};
-const save=()=>{try{localStorage.setItem("atmos",JSON.stringify(S))}catch(e){}};
+const rid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let lastH="",applying=false,syncSoon=null;
+const save=()=>{for(const r of S.rows)if(!r.id){r.id=rid();r.u=Date.now()}
+ const h=JSON.stringify([S.track,S.projects,S.done]);if(h!==lastH){if(lastH)S.edit=Date.now();lastH=h}
+ try{localStorage.setItem("atmos",JSON.stringify(S))}catch(e){}
+ if(!applying&&syncSoon)syncSoon()};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast("Copy was blocked; select the text instead")}};
 
@@ -396,8 +424,8 @@ const renderRows=()=>{
  const dueN=S.rows.filter(r=>{const s=parse(r.d);return s&&r.s==="Sent"&&addD(s,7)<=t}).length;
  $("stats").innerHTML=[[n,"sent"],[n?Math.round(rep/n*100)+"%":"–","reply rate"],[pl,"placed"],[dueN,"follow-ups due"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
 };
-$("rows").addEventListener("change",e=>{const i=e.target.dataset.i;if(i!=null){const r=S.rows[i];r.s=e.target.value;if(r.s==="Sent"&&!r.d)r.d=iso(today());save();renderRows()}});
-$("rows").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!=null){const gone=S.rows.splice(i,1)[0];save();renderRows();toast(`Removed ${gone.o}`)}});
+$("rows").addEventListener("change",e=>{const i=e.target.dataset.i;if(i!=null){const r=S.rows[i];r.s=e.target.value;r.u=Date.now();if(r.s==="Sent"&&!r.d)r.d=iso(today());save();renderRows()}});
+$("rows").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!=null){const gone=S.rows.splice(i,1)[0];SY.gone[gone.id]=1;saveSY();save();renderRows();toast(`Removed ${gone.o}`)}});
 $("addRow").addEventListener("submit",e=>{e.preventDefault();S.rows.push({o:$("a-out").value.trim(),c:$("a-ch").value,d:$("a-date").value,s:$("a-date").value?"Sent":"Drafted"});$("a-out").value="";save();renderRows()});
 
 // ---------- plan ----------
@@ -496,10 +524,11 @@ $("a-date").value=iso(today());
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
 $("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
+ for(const r of S.rows)if(r.id)SY.gone[r.id]=1;saveSY();
  S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""},rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
 
 // ---------- routing ----------
-const VIEWS=["match","pitch","reels","campaign","plan"];
+const VIEWS=["match","pitch","reels","campaign","plan","sheet"];
 const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"match";
  for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
  for(const a of document.querySelectorAll(".tabs a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
@@ -513,7 +542,66 @@ let mode="light";try{mode=localStorage.getItem("atmos-mode")||"light"}catch(e){}
 setMode(mode);
 document.querySelector(".modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.mode;if(m)setMode(m)});
 
+// ---------- Google Sheet sync ----------
+const GS_SRC="// Atmos Outreach: Google Sheet sync\n// Paste into Extensions > Apps Script of a Google Sheet you own, then\n// Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).\n// The app's Google Sheet tab gives you this script with your own key filled in.\nconst SECRET = '__SECRET__';\n\nconst TABS = {\n  Campaign: ['id', 'Outlet', 'Audience', 'Sent on', 'Status', 'Follow up', 'Updated'],\n  Track: ['Field', 'Value'],\n  Projects: ['id', 'Project', 'Themes', 'Calm to tense (0-100)', 'Dark to luminous (0-100)'],\n  Plan: ['Date', 'Step', 'Done', 'Key']\n};\nconst SECTIONS = { Track: 'track', Projects: 'projects', Plan: 'plan', Campaign: 'campaign' };\nconst TRACK_FIELDS = [\n  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['date', 'Release date (YYYY-MM-DD)'],\n  ['link', 'Listening link'], ['mood', 'Mood keywords'], ['x', 'Calm to tense (0-100)'],\n  ['y', 'Dark to luminous (0-100)'], ['tags', 'Sound tags'], ['inst', 'Instruments and textures'],\n  ['fans', 'For fans of'], ['story', 'Story']\n];\nconst STATUSES = ['Drafted', 'Sent', 'Replied', 'Placed', 'Passed'];\n\nfunction ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }\n\nfunction tab_(name) {\n  const ss = ss_();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n    const def = ss.getSheetByName('Sheet1');\n    if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);\n  }\n  return sh;\n}\n\nfunction meta_() {\n  let sh = ss_().getSheetByName('_sync');\n  if (!sh) {\n    sh = ss_().insertSheet('_sync');\n    sh.getRange(1, 1, 4, 2).setValues([['track', 0], ['projects', 0], ['plan', 0], ['campaign', 0]]);\n    sh.hideSheet();\n  }\n  return sh;\n}\n\nfunction getU_() {\n  const o = {};\n  meta_().getRange(1, 1, 4, 2).getValues().forEach(function (r) { o[r[0]] = Number(r[1]) || 0; });\n  return o;\n}\n\nfunction setU_(sec, t) {\n  const sh = meta_();\n  const names = sh.getRange(1, 1, 4, 1).getValues().map(function (r) { return r[0]; });\n  sh.getRange(names.indexOf(sec) + 1, 2).setValue(t);\n}\n\nfunction rows_(name) {\n  const sh = tab_(name);\n  const n = sh.getLastRow() - 1;\n  return n > 0 ? sh.getRange(2, 1, n, TABS[name].length).getDisplayValues() : [];\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction read_() {\n  const track = {};\n  rows_('Track').forEach(function (r) {\n    const f = TRACK_FIELDS.filter(function (f) { return f[1] === r[0]; })[0];\n    if (f) track[f[0]] = r[1];\n  });\n  const projects = rows_('Projects').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], name: r[1], themes: r[2], x: r[3], y: r[4] };\n  });\n  const plan = {};\n  rows_('Plan').forEach(function (r) { if (r[3]) plan[r[3]] = r[2] === 'TRUE'; });\n  const rows = rows_('Campaign').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], o: r[1], c: r[2], d: r[3], s: r[4], u: Number(r[6]) || 0 };\n  });\n  return { track: track, projects: projects, plan: plan, rows: rows, u: getU_(), now: Date.now() };\n}\n\nfunction write_(name, vals, textCols) {\n  const sh = tab_(name);\n  const w = TABS[name].length;\n  const last = sh.getLastRow();\n  if (last > 1) {\n    const old = sh.getRange(2, 1, last - 1, w);\n    old.clearContent();\n    old.clearDataValidations();\n  }\n  if (!vals.length) return;\n  textCols.forEach(function (c) { sh.getRange(2, c, vals.length, 1).setNumberFormat('@'); });\n  sh.getRange(2, 1, vals.length, w).setValues(vals.map(function (r) {\n    return r.map(function (v) { return v === null || v === undefined ? '' : v; });\n  }));\n}\n\nfunction decorate_(audiences) {\n  const c = tab_('Campaign');\n  c.getRange(2, 5, 500, 1).setDataValidation(\n    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());\n  if (audiences && audiences.length) {\n    c.getRange(2, 3, 500, 1).setDataValidation(\n      SpreadsheetApp.newDataValidation().requireValueInList(audiences, true).setAllowInvalid(true).build());\n  }\n  c.hideColumns(1); c.hideColumns(7);\n  c.setColumnWidth(2, 260); c.setColumnWidth(3, 240);\n  const p = tab_('Projects'); p.hideColumns(1); p.setColumnWidth(2, 200); p.setColumnWidth(3, 320);\n  const t = tab_('Track'); t.setColumnWidth(1, 220); t.setColumnWidth(2, 460);\n  const pl = tab_('Plan'); pl.hideColumns(4); pl.setColumnWidth(2, 360);\n  const n = pl.getLastRow() - 1;\n  if (n > 0) pl.getRange(2, 3, n, 1).insertCheckboxes();\n}\n\nfunction doGet(e) {\n  if (!e || !e.parameter || e.parameter.key !== SECRET) return out_({ error: 'bad key' });\n  return out_(read_());\n}\n\nfunction doPost(e) {\n  let b;\n  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad json' }); }\n  if (b.key !== SECRET) return out_({ error: 'bad key' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const d = b.data, now = Date.now();\n    write_('Track', TRACK_FIELDS.map(function (f) {\n      const v = d.track[f[0]];\n      return [f[1], Array.isArray(v) ? v.join(', ') : String(v === undefined || v === null ? '' : v)];\n    }), [2]);\n    write_('Projects', d.projects.map(function (p) { return [p.id, p.name, p.themes, p.x, p.y]; }), [1, 2, 3]);\n    write_('Plan', d.plan.map(function (p) { return [p.date, p.step, p.done, p.key]; }), [1, 2, 4]);\n    write_('Campaign', d.rows.map(function (r) { return [r.id, r.o, r.c, r.d, r.s, r.f, r.u]; }), [1, 2, 3, 4, 6]);\n    ['track', 'projects', 'plan', 'campaign'].forEach(function (s) { setU_(s, now); });\n    decorate_(d.audiences);\n    return out_({ ok: true, now: now });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n// Runs automatically when you edit the sheet by hand, so the app knows what changed.\nfunction onEdit(e) {\n  const sh = e.range.getSheet();\n  const sec = SECTIONS[sh.getName()];\n  if (!sec || e.range.getRow() < 2) return;\n  const now = Date.now();\n  if (sec === 'campaign') {\n    for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) sh.getRange(r, 7).setValue(now);\n  }\n  setU_(sec, now);\n}\n";
+let SY={url:"",secret:"",at:0,ids:[],gone:{},h:{}};
+try{Object.assign(SY,JSON.parse(localStorage.getItem("atmos-sync")||"{}"))}catch(e){}
+if(!SY.secret){const a=new Uint8Array(16);crypto.getRandomValues(a);SY.secret=[...a].map(b=>b.toString(16).padStart(2,"0")).join("")}
+const saveSY=()=>{try{localStorage.setItem("atmos-sync",JSON.stringify(SY))}catch(e){}};saveSY();
+const gsCode=()=>GS_SRC.replace("__SECRET__",SY.secret);
+$("gsCode").textContent=gsCode();
+const setState=(t,cls)=>{$("syncState").textContent=t;$("syncBar").className="sync"+(cls?" "+cls:"");$("syncNow").hidden=$("unlink").hidden=!SY.url;$("setup").hidden=!!SY.url&&cls!=="err"};
+const nameOf=id=>(CH.find(c=>c.id===id)||{}).n||id;
+const idOf=n=>(CH.find(c=>c.n===n)||{}).id||n;
+const followUp=r=>{const d=parse(r.d);return d&&r.s==="Sent"?iso(addD(d,7)):""};
+const planRows=()=>{const r=parse(S.track.date);return r?STEPS.map(([o,b],i)=>{const k=`${S.track.date}:${i}`;return {date:iso(addD(r,o)),step:b,done:!!S.done[k],key:k}}):[]};
+const SEC={
+ track:[()=>S.track,v=>{const t={...S.track};for(const k in v){if(k==="x"||k==="y"){const n=parseFloat(v[k]);if(!isNaN(n))t[k]=Math.max(0,Math.min(100,Math.round(n)))}else if(k==="tags")t.tags=String(v.tags).split(",").map(x=>x.trim().toLowerCase()).filter(x=>TAGS.includes(x));else t[k]=String(v[k])}S.track=t}],
+ projects:[()=>S.projects,v=>{S.projects=v.map(p=>({id:p.id||rid(),name:String(p.name),themes:String(p.themes||""),x:Math.max(0,Math.min(100,parseFloat(p.x)||50)),y:Math.max(0,Math.min(100,parseFloat(p.y)||50))}))}],
+ plan:[()=>S.done,v=>{Object.assign(S.done,v)}]};
+const rowKey=r=>JSON.stringify([r.id,r.o,r.c,r.d,r.s]);
+let busy=false,timer=null;
+syncSoon=()=>{if(!SY.url)return;clearTimeout(timer);timer=setTimeout(()=>sync(),2500)};
+const sync=async(manual)=>{
+ if(!SY.url||busy)return;busy=true;setState("Syncing…","on");
+ try{
+  const g=await fetch(SY.url+"?key="+encodeURIComponent(SY.secret)+"&t="+Date.now());const R=await g.json();
+  if(R.error)throw new Error(R.error==="bad key"?"the script in the sheet has a different key. Copy the script again, paste it over the old one and deploy a new version.":R.error);
+  let push=false;const first=!SY.at;applying=true;
+  for(const k in SEC){const [get,set]=SEC[k],local=JSON.stringify(get())!==SY.h[k],remote=(R.u[k]||0)>SY.at;
+   const empty=k==="track"?!Object.keys(R.track).length:k==="projects"?!R.projects.length:!Object.keys(R.plan).length;
+   if(remote&&!empty&&(!local||R.u[k]>(S.edit||0)))set(k==="track"?R.track:k==="projects"?R.projects:R.plan);
+   if(local||empty||first)push=true}
+  // campaign rows: merge one by one, newest edit wins; a row missing on one side was deleted there or is new
+  const L=new Map(S.rows.map(r=>[r.id,r])),known=new Set(SY.ids),out=[];
+  const remoteRows=R.rows.map(r=>({...r,c:idOf(r.c),id:r.id||(push=true,rid()),u:r.id?r.u:Date.now()}));
+  const RM=new Map(remoteRows.map(r=>[r.id,r]));
+  for(const r of remoteRows){const l=L.get(r.id);if(SY.gone[r.id]){push=true;continue}
+   if(l){const win=(l.u||0)>(r.u||0)?l:r;out.push(win);if(win===l&&rowKey(l)!==rowKey(r))push=true}else out.push(r)}
+  for(const l of S.rows)if(!RM.has(l.id)){if(known.has(l.id)&&(l.u||0)<=SY.at)continue;out.push(l);push=true}
+  S.rows=out;
+  let now=R.now;
+  if(push){const body={key:SY.secret,data:{track:S.track,projects:S.projects,plan:planRows(),rows:S.rows.map(r=>({id:r.id,o:r.o,c:nameOf(r.c),d:r.d||"",s:r.s,f:followUp(r),u:r.u||0})),audiences:CH.map(c=>c.n)}};
+   const P=await(await fetch(SY.url,{method:"POST",body:JSON.stringify(body)})).json();if(!P.ok)throw new Error(P.error==="bad key"?"the script in the sheet has a different key.":P.error||"the sheet did not accept the update.");now=P.now}
+  SY.at=now;SY.ids=S.rows.map(r=>r.id);SY.gone={};for(const k in SEC)SY.h[k]=JSON.stringify(SEC[k][0]());saveSY();
+  fillSheet();refresh();renderRows();renderPjEdit();applying=false;
+  setState(`Linked. Last synced ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}${push?", sheet updated":""}.`,"on");
+  if(manual)toast("In sync with your sheet");
+ }catch(e){applying=false;setState("Couldn't sync: "+(e.message==="Failed to fetch"?"the sheet didn't answer. Check the Web app URL, and that access is set to Anyone.":e.message),"err")}
+ finally{busy=false}};
+$("copyGs").addEventListener("click",()=>copy(gsCode(),"Script copied"));
+$("linkGs").addEventListener("click",async()=>{const u=$("gsUrl").value.trim();
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){setState("That doesn't look like a Web app URL. It starts with https://script.google.com/ and ends in /exec.","err");$("setup").hidden=false;return}
+ SY.url=u;SY.at=0;SY.ids=[];SY.h={};saveSY();await sync(true);if(!SY.at){SY.url="";saveSY();$("setup").hidden=false;$("syncNow").hidden=$("unlink").hidden=true}});
+$("syncNow").addEventListener("click",()=>sync(true));
+$("unlink").addEventListener("click",()=>{SY.url="";SY.at=0;SY.ids=[];SY.h={};saveSY();setState("Unlinked. Your sheet keeps its data; this browser keeps its own.");toast("Sheet unlinked")});
+window.addEventListener("focus",()=>{if(SY.url)sync()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY.url)sync()});
+const pollT=setInterval(()=>{if(SY.url&&document.visibilityState==="visible")sync()},60000);
+setState(SY.url?"Linked. Checking for changes…":"Not linked yet.",SY.url?"on":"");
+
 fillSheet();renderPjEdit();route();refresh();renderRows();
+if(SY.url)sync();
 }
 </script>
 </body>

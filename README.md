@@ -17,4 +17,12 @@ It opens in light mode; switch with the sun and moon icons in the top-right corn
 
 Data is kept in your browser's localStorage. Use **Copy my data** for a backup.
 
+## Google Sheet sync
+
+The **Google Sheet** tab links the app to a Google Sheet you own, and both stay in sync. Changes in the app reach the sheet within seconds. Edits in the sheet come back when the app opens, regains focus, or once a minute. The sheet gets four tabs: Campaign, Track, Projects and Plan.
+
+How it works: a small Apps Script ([`sync/Code.gs`](sync/Code.gs)) runs inside your sheet as a web app under your own Google account. The app gives you a copy with a private key that it generated, which only your browser stores. Campaign rows are merged one at a time (the newest edit wins, and a deletion on either side carries over). For the track sheet, projects and plan, the newer version of each wins as a whole.
+
+Setup takes about two minutes. Follow the steps in the app's Google Sheet tab.
+
 Platform names and links are starting points. Submission rules change, so check each outlet's current guidelines before you pitch.
