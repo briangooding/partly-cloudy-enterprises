@@ -4,106 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a dark mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Minimal record-sleeve styling with light and dark modes. Similar to a music PR campaign tracker or playlist pitching tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday tool with a night-cinema mood: hushed, few hues, fine detail
-   IDEA a film score cue sheet laid over a mood map: where the track sits, who listens there
-   PICTURE the mood map (calm to tense, dark to luminous) with the track as a light and audiences as stars
-   COLOUR blue-black screen ground, mist ink, coral projector light for the track and best matches, teal for status
-   TYPE Instrument Serif for titles, Inter Tight for everything working
-   LAYOUT laptop: track sheet left, map and tabs right; phone: title, map, tabs, then track sheet */
-:root{color-scheme:dark;--bg:#101518;--panel:#182025;--line:#2a363c;--ink:#e7ecea;--mist:#93a5a8;--acc:#ff7a59;--teal:#5fbcae;--warn:#f2c14e}
+/* VOICE quiet and exact, like the liner notes of an ambient record label
+   IDEA a record sleeve: white paper or ink-black, small grotesk, thin rules, one fog photograph
+   PICTURE the mood map as a fog print, pale at the luminous top, dark at the nocturnal base, with the track as one blue mark
+   COLOUR paper white or ink black, graphite greys, ultramarine accent for the track and best fits, red only for overdue
+   TYPE Hanken Grotesk throughout, light numerals, semibold titles
+   LAYOUT laptop: track sheet column left of a hairline, map and tabs right; phone: title, map, tabs, then track sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--fogB:light-dark(#c9c9c4,#060606)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,50px)}
-h2{font-size:28px;margin-bottom:12px}
-a{color:var(--teal)}
-.top{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-.top p{margin:4px 0 0;color:var(--mist);max-width:60ch}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"sheet main";gap:24px;padding:16px max(4vw,16px) 48px;max-width:1360px}
-.sheet{grid-area:sheet}.main{grid-area:main}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "sheet"}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-label{display:block;font-size:14px;color:var(--mist);margin:12px 0 4px}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
-textarea{min-height:80px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-within{outline:2px solid var(--acc);outline-offset:2px}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:22px;margin-bottom:14px}
+a{color:var(--acc);text-underline-offset:3px}
+.page{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{padding:32px 0 20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--ink)}
+.top p{margin:8px 0 0;color:var(--mist);max-width:56ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;min-width:62px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"sheet main";gap:40px;padding:28px 0 64px}
+.sheet{grid-area:sheet;padding-right:36px;border-right:1px solid var(--line)}.main{grid-area:main}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "sheet";gap:24px}.sheet{border-right:0;padding-right:0;border-top:1px solid var(--ink);padding-top:24px}}
+label{display:block;font-size:14px;color:var(--mist);margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:9px 10px;min-height:44px}
+input:hover,select:hover,textarea:hover{border-color:var(--mist)}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;min-height:30px;height:30px;padding:0;border:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:24px;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:12px;height:24px;background:var(--acc);border:0;border-radius:0}
 .rng{display:flex;justify-content:space-between;font-size:13px;color:var(--mist)}
-button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mist)}
-button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d08;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{position:relative}
-.chip input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
-.chip span{display:inline-block;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:14px}
-.chip input:checked+span{background:var(--acc);border-color:var(--acc);color:#1a0d08}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
-.tabs a{flex:none;padding:10px 14px;color:var(--mist);text-decoration:none;border-bottom:2px solid transparent;min-height:44px}
-.tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:0;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--ink);color:var(--bg);font-weight:600}
+button.pri:hover{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.chip{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;font-size:15px;color:var(--ink);cursor:pointer}
+.chip input{width:16px;height:16px;min-height:16px;margin:0;flex:none;accent-color:var(--acc)}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs a{flex:none;padding:10px 0;color:var(--mist);text-decoration:none;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);border-color:var(--ink)}
 .view{display:none}.view.on{display:block}
-.fig{position:relative;min-height:360px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,#1d2b30,#0c1114);border:1px solid var(--line);touch-action:none}
+.fig{position:relative;min-height:380px;touch-action:none;background:var(--soft)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px "Inter Tight",sans-serif;fill:var(--mist)}
-.hint{font-size:13px;color:var(--mist);margin:6px 0 0}
-.list{display:grid;gap:10px;margin-top:16px}
-.m{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.m .pct{font:28px/1 "Instrument Serif",serif;color:var(--acc);white-space:nowrap}
-.m h3{margin:0;font-size:16px;font-weight:600}
-.m p{margin:4px 0 0;font-size:15px;color:var(--mist)}
-.m .meta{font-size:13px;color:var(--mist);margin-top:6px}
-.m .act{display:flex;flex-direction:column;gap:6px}
-@media(max-width:560px){.m{grid-template-columns:44px minmax(0,1fr)}.m .act{grid-column:1/-1;flex-direction:row}}
-.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
-pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:15px/1.6 "Inter Tight",sans-serif;margin:12px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:16px}
-.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stats b{display:block;font:34px/1 "Instrument Serif",serif}
+svg text{font:13px "Hanken Grotesk",sans-serif;fill:var(--mist)}
+svg .lb,svg .tt{paint-order:stroke;stroke:var(--bg);stroke-opacity:.85;stroke-width:4px;stroke-linejoin:round}
+svg .lb{fill:var(--ink)}
+svg .tt{fill:var(--acc);font-weight:700}
+.hint{font-size:13px;color:var(--mist);margin:8px 0 0}
+.list{margin-top:24px;border-top:1px solid var(--ink)}
+.m{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 20px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.m .pct{font-size:32px;font-weight:300;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.m:nth-child(-n+5) .pct{color:var(--acc)}
+.m h3{margin:0;font-size:17px;font-weight:600}
+.m p{margin:4px 0 0;font-size:15px;color:var(--mist);max-width:70ch}
+.m .meta{font-size:13px;color:var(--mist);margin-top:8px}
+.m .act{display:flex;gap:8px}
+@media(max-width:560px){.m{grid-template-columns:48px minmax(0,1fr)}.m .act{grid-column:2}}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 16px}
+pre.out{white-space:pre-wrap;background:var(--soft);border-left:2px solid var(--acc);padding:20px 22px;font:16px/1.65 "Hanken Grotesk",sans-serif;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:20px}
+.stats div{padding:14px 0}
+.stats b{display:block;font-size:42px;font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stats span{font-size:13px;color:var(--mist)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--mist);font-size:13px}
+th,td{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mist);font-size:13px;border-bottom-color:var(--ink)}
 td.n{white-space:nowrap}
-td select{min-height:36px;padding:4px 6px;font-size:14px}
-.due{color:var(--warn)}
-.st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:110px 28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
-.tl .d{font:22px/1.1 "Instrument Serif",serif;white-space:nowrap}
-.tl .d small{display:block;font:13px "Inter Tight",sans-serif;color:var(--mist)}
-.tl input{width:22px;min-height:22px;margin-top:4px;accent-color:var(--teal)}
-.tl li.done .t{opacity:.5;text-decoration:line-through}
+td select{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
+td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
+.due{color:var(--warn);font-weight:600}
+.st{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.st.Drafted{border:1px solid var(--mist)}.st.Sent{background:var(--ink)}.st.Replied{border:2px solid var(--acc)}.st.Placed{background:var(--acc)}.st.Passed{background:var(--line)}
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:110px 28px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.tl .d{font-size:24px;font-weight:300;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.tl .d small{display:block;font-size:13px;letter-spacing:0;color:var(--mist)}
+.tl input{width:20px;min-height:20px;height:20px;margin-top:4px;accent-color:var(--acc)}
+.tl li.done .t{opacity:.45;text-decoration:line-through}
 .tl li.past:not(.done) .d{color:var(--warn)}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
 .note{font-size:13px;color:var(--mist)}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--teal);color:#06201c;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-details{margin-top:12px}summary{cursor:pointer;color:var(--mist);min-height:32px}
-@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}.toast{transition:none}}
-@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.7}}
-.pulse{animation:pulse 3.2s ease-in-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:ring 3.4s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}.toast{transition:none}}
 </style>
 </head>
 <body>
+<div class="page">
 <header class="top">
   <div>
     <h1>Atmos Outreach</h1>
     <p>Place your track on the mood map, find the listeners who live there, and pitch them well.</p>
   </div>
   <div class="tools">
+    <div class="seg" role="group" aria-label="Appearance"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
     <button id="copyData" type="button">Copy my data</button>
     <button id="reset" type="button">Start fresh</button>
   </div>
 </header>
 
 <div class="wrap">
-  <aside class="sheet panel" aria-label="Track sheet">
+  <aside class="sheet" aria-label="Track sheet">
     <h2>Track sheet</h2>
     <p class="note" id="sampleNote">Filled with a sample track. Replace it with yours; everything saves in this browser.</p>
     <label for="f-title">Track title</label><input id="f-title">
@@ -129,8 +144,8 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mist);min-height:32px
     </nav>
 
     <section class="view" id="v-match">
-      <div class="fig" id="map" aria-label="Mood map: drag the light to move your track"><svg id="mapSvg" role="img"></svg></div>
-      <p class="hint">Drag the light to change the track's mood. Lines join it to the five audiences that fit best.</p>
+      <div class="fig" id="map" aria-label="Mood map: drag the blue mark to move your track"><svg id="mapSvg" role="img"></svg></div>
+      <p class="hint">Drag the blue mark to change the track's mood. Lines join it to the five audiences that fit best.</p>
       <div class="list" id="matches"></div>
     </section>
 
@@ -165,6 +180,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--mist);min-height:32px
     </section>
   </main>
 </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -192,7 +208,7 @@ const CH=[
 ];
 const KIND={editorial:"Editorial",playlist:"Playlists",community:"Community",sync:"Sync",film:"Film",game:"Games",creators:"Creators",wellness:"Wellness",podcast:"Podcast",press:"Press",radio:"Radio",collab:"Collaboration"};
 const EFF=["","Quick","Moderate","Slow, selective"];
-const STATUS=[["Drafted","#93a5a8"],["Sent","#5fbcae"],["Replied","#f2c14e"],["Placed","#ff7a59"],["Passed","#4a5a60"]];
+const STATUS=["Drafted","Sent","Replied","Placed","Passed"];
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parse=s=>{const [y,m,d]=(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null};
@@ -228,19 +244,19 @@ const drawMap=()=>{
  const W=fig.clientWidth,H=fig.clientHeight,iw=W-P.l-P.r,ih=H-P.t-P.b;
  const X=v=>P.l+v/100*iw,Y=v=>P.t+(1-v/100)*ih;
  const R=ranked(),top=R.slice(0,5),T=S.track,tx=X(T.x),ty=Y(T.y);
- let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>`;
- s+=`<line x1="${X(50)}" y1="${P.t}" x2="${X(50)}" y2="${P.t+ih}" stroke="#2a363c" stroke-dasharray="2 5"/><line x1="${P.l}" y1="${Y(50)}" x2="${P.l+iw}" y2="${Y(50)}" stroke="#2a363c" stroke-dasharray="2 5"/>`;
- s+=`<text x="${P.l}" y="${H-10}">Still</text><text x="${P.l+iw}" y="${H-10}" text-anchor="end">Tense</text>`;
- s+=`<text x="12" y="${P.t+4}" transform="rotate(90 12 ${P.t+4})">Luminous</text><text x="12" y="${P.t+ih}" text-anchor="end" transform="rotate(90 12 ${P.t+ih})">Nocturnal</text>`;
- s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" stroke="#ff7a59" stroke-opacity=".35"/>`).join("");
- s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?6:3.5}" fill="${isTop?"#ff7a59":"#93a5a8"}" fill-opacity="${isTop?1:.6}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
+ let s=`<defs><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fogT)"/><stop offset="1" style="stop-color:var(--fogB)"/></linearGradient><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".7" style="fill:var(--ink)" opacity=".07"/></pattern></defs>`;
+ s+=`<rect width="${W}" height="${H}" fill="url(#fog)"/><rect width="${W}" height="${H}" fill="url(#grain)"/>`;
+ s+=`<line x1="${X(50)}" y1="${P.t}" x2="${X(50)}" y2="${P.t+ih}" style="stroke:var(--ink)" stroke-opacity=".18"/><line x1="${P.l}" y1="${Y(50)}" x2="${P.l+iw}" y2="${Y(50)}" style="stroke:var(--ink)" stroke-opacity=".18"/>`;
+ s+=`<text class="lb" x="${P.l}" y="${H-10}">Still</text><text class="lb" x="${P.l+iw}" y="${H-10}" text-anchor="end">Tense</text>`;
+ s+=`<text class="lb" x="14" y="${P.t+4}" transform="rotate(90 14 ${P.t+4})">Luminous</text><text class="lb" x="14" y="${P.t+ih}" text-anchor="end" transform="rotate(90 14 ${P.t+ih})">Nocturnal</text>`;
+ s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" style="stroke:var(--acc)" stroke-opacity=".55"/>`).join("");
+ s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?5:3}" style="fill:var(--${isTop?"ink":"mist"})" fill-opacity="${isTop?1:.7}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
  const short=W<520;
- // labels go right or left of their dot; on each side, push apart so none overlap or touch the track title
  const lab=top.map(c=>{const cx=X(c.x);return {c,cx,right:cx<W*.62,ly:Y(c.y)+4}});
  for(const side of [true,false]){const g=lab.filter(l=>l.right===side).sort((a,b)=>a.ly-b.ly);for(let i=1;i<g.length;i++)if(g[i].ly-g[i-1].ly<17)g[i].ly=g[i-1].ly+17}
- s+=lab.map(({c,cx,right,ly})=>{const nm=short?c.n.split(" ").slice(0,2).join(" "):c.n;return `<text x="${cx+(right?10:-10)}" y="${ly}" text-anchor="${right?"start":"end"}" style="fill:#e7ecea;paint-order:stroke;stroke:#0f1619;stroke-width:4px">${esc(nm)}</text>`}).join("");
- s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="46" fill="url(#glow)"/><circle id="dot" cx="${tx}" cy="${ty}" r="11" fill="#ffd9cc" stroke="#ff7a59" stroke-width="3" style="cursor:grab"/>`;
- s+=`<text x="${Math.max(P.l+60,Math.min(W-P.r-60,tx))}" y="${ty<H-60?ty+32:ty-20}" text-anchor="middle" style="fill:#ffd9cc;font-weight:600;paint-order:stroke;stroke:#0f1619;stroke-width:4px">${esc(T.title||"Your track")}</text>`;
+ s+=lab.map(({c,cx,right,ly})=>{const nm=short?c.n.split(" ").slice(0,2).join(" "):c.n;return `<text class="lb" x="${cx+(right?10:-10)}" y="${ly}" text-anchor="${right?"start":"end"}">${esc(nm)}</text>`}).join("");
+ s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="9" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><circle id="dot" cx="${tx}" cy="${ty}" r="9" style="fill:var(--acc);cursor:grab"/>`;
+ s+=`<text class="tt" x="${Math.max(P.l+60,Math.min(W-P.r-60,tx))}" y="${ty<H-60?ty+30:ty-18}" text-anchor="middle">${esc(T.title||"Your track")}</text>`;
  svg.innerHTML=s;
 };
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(fig);
@@ -294,7 +310,7 @@ $("logPitch").addEventListener("click",()=>{const c=CH.find(x=>x.id===$("p-ch").
 const renderRows=()=>{
  const t=today();
  $("rows").innerHTML=S.rows.map((r,i)=>{const c=CH.find(x=>x.id===r.c);const sent=parse(r.d);const fu=sent&&r.s==="Sent"?addD(sent,7):null;const due=fu&&fu<=t;
-  return `<tr><td>${esc(r.o)}</td><td>${esc(c?KIND[c.k]:"")}</td><td class="n">${sent?fmt(sent):"Not yet"}</td><td><span class="st" style="background:${(STATUS.find(s=>s[0]===r.s)||STATUS[0])[1]}"></span><select data-i="${i}" aria-label="Status">${STATUS.map(s=>`<option${s[0]===r.s?" selected":""}>${s[0]}</option>`).join("")}</select></td><td class="n${due?" due":""}">${fu?(due?"Due "+fmt(fu):fmt(fu)):""}</td><td><button type="button" data-del="${i}" aria-label="Remove ${esc(r.o)}">×</button></td></tr>`}).join("")||`<tr><td colspan="6" class="note">No submissions yet. Pick an audience and press Track it.</td></tr>`;
+  return `<tr><td>${esc(r.o)}</td><td>${esc(c?KIND[c.k]:"")}</td><td class="n">${sent?fmt(sent):"Not yet"}</td><td><span class="st ${STATUS.includes(r.s)?r.s:"Drafted"}"></span><select data-i="${i}" aria-label="Status">${STATUS.map(s=>`<option${s===r.s?" selected":""}>${s}</option>`).join("")}</select></td><td class="n${due?" due":""}">${fu?(due?"Due "+fmt(fu):fmt(fu)):""}</td><td><button type="button" data-del="${i}" aria-label="Remove ${esc(r.o)}">×</button></td></tr>`}).join("")||`<tr><td colspan="6" class="note">No submissions yet. Pick an audience and press Track it.</td></tr>`;
  const n=S.rows.filter(r=>r.s!=="Drafted").length,rep=S.rows.filter(r=>["Replied","Placed","Passed"].includes(r.s)).length,pl=S.rows.filter(r=>r.s==="Placed").length;
  const dueN=S.rows.filter(r=>{const s=parse(r.d);return s&&r.s==="Sent"&&addD(s,7)<=t}).length;
  $("stats").innerHTML=[[n,"sent"],[n?Math.round(rep/n*100)+"%":"–","reply rate"],[pl,"placed"],[dueN,"follow-ups due"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
@@ -351,6 +367,13 @@ const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"match";
  for(const a of document.querySelectorAll(".tabs a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
  if(v==="match")drawMap()};
 window.addEventListener("hashchange",route);
+
+// ---------- appearance ----------
+const setMode=m=>{if(m==="auto")document.documentElement.removeAttribute("data-mode");else document.documentElement.setAttribute("data-mode",m);
+ for(const b of document.querySelectorAll(".seg button"))b.setAttribute("aria-pressed",b.dataset.mode===m);try{localStorage.setItem("atmos-mode",m)}catch(e){}};
+let mode="auto";try{mode=localStorage.getItem("atmos-mode")||"auto"}catch(e){}
+setMode(mode);
+document.querySelector(".seg").addEventListener("click",e=>{const m=e.target.dataset.mode;if(m)setMode(m)});
 
 fillSheet();route();refresh();renderRows();
 }

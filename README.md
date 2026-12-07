@@ -12,6 +12,8 @@ Open `index.html` in any browser. There's no server, no account and no build ste
 - **Campaign**: logs submissions, shows reply rate and placements, and marks follow-ups as due 7 days after sending.
 - **Release plan**: a checklist from four weeks before release to one month after, with dates worked out from your release date.
 
+Choose Auto, Light or Dark at the top right; Auto follows your system setting.
+
 Data is kept in your browser's localStorage. Use **Copy my data** for a backup.
 
 Platform names and links are starting points. Submission rules change, so check each outlet's current guidelines before you pitch.
