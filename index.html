@@ -15,7 +15,7 @@
    COLOUR paper white or ink black, graphite greys, ultramarine accent for the track and best fits, red only for overdue
    TYPE Hanken Grotesk throughout, light numerals, semibold titles
    LAYOUT laptop: track sheet column left of a hairline, map and tabs right; phone: title, map, tabs, then track sheet */
-:root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--fogB:light-dark(#c9c9c4,#060606)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--mLC:light-dark(#d7ecff,#1d3550);--mLT:light-dark(#ffd28a,#5e3b14);--mNC:light-dark(#173b63,#06111f);--mNT:light-dark(#5a1740,#24061c);--spot:light-dark(#ffffff,#c9d0ff);--fogB:light-dark(#c9c9c4,#060606)}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -35,7 +35,14 @@ a{color:var(--acc);text-underline-offset:3px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .modes{grid-area:modes;display:flex;gap:2px;padding-left:14px;border-left:1px solid var(--line)}
 @media(max-width:1000px){.tag{display:none}.top{grid-template-areas:"brand tag tools modes"}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand modes" "tools tools";padding:8px 0 12px}.modes{padding-left:0;border-left:0}}
+.more{display:none}
+@media(max-width:600px){.top{position:relative;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand modes more";gap:4px;padding:8px 0}
+.modes{padding-left:0;border-left:0}.mark{width:34px;height:32px}h1{font-size:21px}
+.more{display:grid;place-items:center;grid-area:more;width:44px;height:44px;padding:0;border-color:transparent}
+.more svg{width:20px;height:20px;fill:currentColor}
+.top .tools{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:20;flex-direction:column;align-items:stretch;background:var(--bg);border:1px solid var(--ink);padding:8px;min-width:200px}
+.top.open .tools{display:flex}
+.wrap{padding-top:12px}.tabs{margin-bottom:14px}.tabs a{padding:8px 0}}
 .modes button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--mist)}
 .modes button:hover{color:var(--ink);background:var(--soft)}
 .modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
@@ -161,7 +168,8 @@ button.danger:hover{background:var(--warn);opacity:.88}
 <header class="top">
   <div class="brand"><svg class="mark" viewBox="3 7 34 32" aria-hidden="true"><defs><clipPath id="sky"><rect x="0" y="0" width="40" height="25.5"/></clipPath></defs><circle cx="20" cy="21" r="12" clip-path="url(#sky)" style="fill:var(--acc)"/><g fill="none" stroke-linecap="round"><path d="M5 25.5H35M9 31H17M21 31H31M14 36.5H26" stroke-width="2.6" style="stroke:var(--ink)"/><path d="M11 15.5H18M22 20.5H32" stroke-width="2.2" style="stroke:var(--bg)"/></g></svg><h1><b>Atmos</b> <span>Outreach</span></h1></div>
   <p class="tag">Place your track on the mood map, find its listeners, and pitch them well.</p>
-  <div class="tools">
+  <button type="button" class="more" id="more" aria-expanded="false" aria-controls="acts" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  <div class="tools" id="acts">
     <button id="copyData" type="button">Copy my data</button>
     <button id="reset" type="button">Start fresh</button>
   </div>
@@ -321,6 +329,7 @@ const LEX={serene:[8,72],peaceful:[8,70],calm:[10,60],still:[6,50],stillness:[6,
 const CHM={spotify:["calm","peaceful","dreamy","melancholy","hopeful","cinematic"],curators:["calm","peaceful","dreamy","melancholy","nostalgic","hopeful","sleepy"],bandcamp:["hazy","grainy","raw","bleak","desolate","nostalgic"],"r-ambient":["serene","floating","drone","meditative","hazy","still"],"r-postrock":["building","swelling","soaring","epic","cinematic","triumphant"],"r-neo":["melancholy","tender","bittersweet","intimate","wistful"],"r-dark":["dark","ominous","eerie","haunting","menacing","dread"],sync:["cinematic","hopeful","uplifting","epic","sweeping","emotional","building"],film:["haunting","tense","melancholy","mysterious","suspense","cinematic","bleak"],games:["mysterious","eerie","vast","exploration","floating","restless"],youtube:["calm","cozy","rain","sleepy","nostalgic","dreamy"],reels:["vast","sweeping","soaring","uplifting","epic","hopeful","golden"],wellness:["serene","peaceful","calm","meditative","still","gentle","sleepy"],podcasts:["mysterious","intimate","reflective","melancholy","tense"],press:["textured","grainy","desolate","hazy","ethereal","drone"],radio:["serene","floating","ethereal","spacious","dreamy"],visual:["nostalgic","foggy","vast","melancholy","ethereal","cinematic"]};
 const kwList=()=>(S.track.mood||"").toLowerCase().split(/[,;\n]+/).map(w=>w.trim()).filter(Boolean);
 const kwSet=()=>new Set(kwList().flatMap(w=>[w,...w.split(/\s+/)]));
+const SHORT={spotify:"Spotify editorial",curators:"Playlist curators",bandcamp:"Bandcamp",sync:"Sync libraries",film:"Filmmakers",games:"Game devs",youtube:"Study-mix channels",reels:"B-roll creators",wellness:"Wellness creators",podcasts:"Podcasts",press:"Ambient press",radio:"Ambient radio",visual:"Photographers"};
 const KIND={editorial:"Editorial",playlist:"Playlists",community:"Community",sync:"Sync",film:"Film",game:"Games",creators:"Creators",wellness:"Wellness",podcast:"Podcast",press:"Press",radio:"Radio",collab:"Collaboration"};
 const EFF=["","Quick","Moderate","Slow, selective"];
 const STATUS=["Drafted","Sent","Replied","Placed","Passed"];
@@ -375,23 +384,24 @@ const drawMap=()=>{
  const W=fig.clientWidth,H=fig.clientHeight,iw=W-P.l-P.r,ih=H-P.t-P.b;
  const X=v=>P.l+v/100*iw,Y=v=>P.t+(1-v/100)*ih;
  const R=ranked(),top=R.slice(0,5),T=S.track,tx=X(T.x),ty=Y(T.y);
- let s=`<defs><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fogT)"/><stop offset="1" style="stop-color:var(--fogB)"/></linearGradient><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".7" style="fill:var(--ink)" opacity=".07"/></pattern></defs>`;
- s+=`<rect width="${W}" height="${H}" fill="url(#fog)"/><rect width="${W}" height="${H}" fill="url(#grain)"/>`;
- s+=`<line x1="${X(50)}" y1="${P.t}" x2="${X(50)}" y2="${P.t+ih}" style="stroke:var(--ink)" stroke-opacity=".18"/><line x1="${P.l}" y1="${Y(50)}" x2="${P.l+iw}" y2="${Y(50)}" style="stroke:var(--ink)" stroke-opacity=".18"/>`;
+ // mood colour field: dawn sky (luminous, still), gold (luminous, tense), deep sea (nocturnal, still), wine (nocturnal, tense)
+ let s=`<defs><linearGradient id="gTop"><stop offset="0" style="stop-color:var(--mLC)"/><stop offset="1" style="stop-color:var(--mLT)"/></linearGradient><linearGradient id="gBot"><stop offset="0" style="stop-color:var(--mNC)"/><stop offset="1" style="stop-color:var(--mNT)"/></linearGradient><linearGradient id="vf" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="mBot"><rect width="${W}" height="${H}" fill="url(#vf)"/></mask><radialGradient id="spot"><stop offset="0" style="stop-color:var(--spot)" stop-opacity=".65"/><stop offset=".45" style="stop-color:var(--spot)" stop-opacity=".18"/><stop offset="1" style="stop-color:var(--spot)" stop-opacity="0"/></radialGradient><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r=".7" fill="#fff" opacity=".09"/></pattern></defs>`;
+ s+=`<rect width="${W}" height="${H}" fill="url(#gTop)"/><rect width="${W}" height="${H}" fill="url(#gBot)" mask="url(#mBot)"/><rect width="${W}" height="${H}" fill="url(#grain)"/><circle cx="${tx}" cy="${ty}" r="${Math.round(Math.min(W,H)*.42)}" fill="url(#spot)"/>`;
+ s+=`<line x1="${X(50)}" y1="${P.t}" x2="${X(50)}" y2="${P.t+ih}" stroke="#fff" stroke-opacity=".35"/><line x1="${P.l}" y1="${Y(50)}" x2="${P.l+iw}" y2="${Y(50)}" stroke="#fff" stroke-opacity=".35"/>`;
  s+=`<text class="lb" x="${P.l}" y="${H-10}">Still</text><text class="lb" x="${P.l+iw}" y="${H-10}" text-anchor="end">Tense</text>`;
  s+=`<text class="lb" x="14" y="${P.t+4}" transform="rotate(90 14 ${P.t+4})">Luminous</text><text class="lb" x="14" y="${P.t+ih}" text-anchor="end" transform="rotate(90 14 ${P.t+ih})">Nocturnal</text>`;
- s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" style="stroke:var(--acc)" stroke-opacity=".55"/>`).join("");
- s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?5:3}" style="fill:var(--${isTop?"ink":"mist"})" fill-opacity="${isTop?1:.7}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
+ s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" style="stroke:var(--bg)" stroke-width="3" stroke-opacity=".55"/><line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" style="stroke:var(--acc)" stroke-width="1.4"/>`).join("");
+ s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?5.5:3.5}" style="fill:var(--${isTop?"ink":"mist"});stroke:var(--bg)" stroke-width="${isTop?2:1.2}" fill-opacity="${isTop?1:.85}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
  const short=W<520;
  // the track title is placed first (below its mark, or above near the bottom edge);
  // audience labels then sit beside their dots and step down past anything they would overlap, with a leader line if moved
  const title=T.title||"Your track",tw=title.length*7.4,tty=ty<H-P.b-30?ty+30:ty-18,ttx=Math.max(P.l+tw/2,Math.min(W-P.r-tw/2,tx));
  const placed=[{x0:ttx-tw/2,x1:ttx+tw/2,ly:tty},{x0:tx-16,x1:tx+16,ly:ty+4}];
- const lab=top.map(c=>{const cx=X(c.x),cy=Y(c.y),right=cx<W*.62,nm=short?c.n.split(" ").slice(0,2).join(" "):c.n,w=nm.length*7;return {nm,cx,cy,right,ly:cy+4,x0:right?cx+10:cx-10-w,x1:right?cx+10+w:cx-10}});
+ const lab=top.map(c=>{const cx=X(c.x),cy=Y(c.y),right=cx<W*.62,nm=short?(SHORT[c.id]||c.n):c.n,w=nm.length*7;return {nm,cx,cy,right,ly:cy+4,x0:right?cx+10:cx-10-w,x1:right?cx+10+w:cx-10}});
  for(const l of [...lab].sort((a,b)=>a.ly-b.ly)){let n=0;while(n++<12&&placed.some(o=>Math.abs(o.ly-l.ly)<16&&l.x0<o.x1+6&&l.x1>o.x0-6))l.ly+=16;placed.push(l)}
  s+=lab.filter(l=>l.ly-l.cy>10).map(l=>`<line x1="${l.cx}" y1="${l.cy}" x2="${l.right?l.x0-3:l.x1+3}" y2="${l.ly-4}" style="stroke:var(--ink)" stroke-opacity=".4"/>`).join("");
  s+=lab.map(l=>`<text class="lb" x="${l.right?l.x0:l.x1}" y="${l.ly}" text-anchor="${l.right?"start":"end"}">${esc(l.nm)}</text>`).join("");
- s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="9" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><circle id="dot" cx="${tx}" cy="${ty}" r="9" style="fill:var(--acc);cursor:grab"/>`;
+ s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="9" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><circle id="dot" cx="${tx}" cy="${ty}" r="9" style="fill:var(--acc);stroke:var(--bg);cursor:grab" stroke-width="2.5"/>`;
  s+=`<text class="tt" x="${ttx}" y="${tty}" text-anchor="middle">${esc(title)}</text>`;
  svg.innerHTML=s;
 };
@@ -548,6 +558,11 @@ document.querySelector(".sheet").addEventListener("input",e=>{
 $("a-ch").innerHTML=CH.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join("");
 $("a-date").value=iso(today());
 
+const closeMenu=()=>{$("more").closest(".top").classList.remove("open");$("more").setAttribute("aria-expanded","false")};
+$("more").addEventListener("click",e=>{e.stopPropagation();const t=$("more").closest(".top"),o=t.classList.toggle("open");$("more").setAttribute("aria-expanded",o);if(o)$("copyData").focus()});
+document.addEventListener("click",e=>{if(!e.target.closest("#acts"))closeMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("more").getAttribute("aria-expanded")==="true"){closeMenu();$("more").focus()}});
+$("acts").addEventListener("click",e=>{if(e.target.id==="copyData")closeMenu()});
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
 const blank=()=>({title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""});
