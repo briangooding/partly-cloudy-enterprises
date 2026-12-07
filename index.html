@@ -130,6 +130,13 @@ pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;fon
 .shots b{font-weight:600}
 .pjr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px;align-items:end;padding:8px 0 16px;border-bottom:1px solid var(--line)}
 @media(max-width:600px){.reel{grid-template-columns:minmax(0,1fr)}.phone{position:static;width:min(220px,100%);margin:0 auto}}
+dialog{border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:24px;width:min(540px,calc(100vw - 32px));max-width:none}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{margin-bottom:10px}dialog p{margin:0 0 12px}
+.dlg{margin-top:20px}
+button.danger{background:var(--warn);border-color:var(--warn);color:var(--on-acc);font-weight:600}
+button.danger:hover{background:var(--warn);opacity:.88}
+@media(max-width:600px){.dlg{flex-direction:column;align-items:stretch}}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
@@ -232,7 +239,7 @@ pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;fon
             <div class="kw" style="margin-top:8px"><label for="gsUrl" style="margin:0">Web app URL</label><input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><button class="pri" type="button" id="linkGs">Link sheet</button></div></li>
         </ol>
       </div>
-      <p class="note">The script carries a private key made in this browser, and only this browser stores the link and key, never the website. Keep the URL to yourself. When the sheet already has data, the newest edit of each campaign row wins, and the newer of the two versions wins for the track sheet, projects and plan. Start fresh also clears the linked sheet. If you ever change the script, deploy it again with <b>Manage deployments › Edit › New version</b> so the URL stays the same.</p>
+      <p class="note">The script carries a private key made in this browser, and only this browser stores the link and key, never the website. Keep the URL to yourself. Linking to a sheet that already has data loads it into the app, and campaign rows from both are kept. After that, the newest edit of each campaign row wins, and the newer of the two versions wins for the track sheet, projects and plan. Start fresh also clears the linked sheet. If you ever change the script, deploy it again with <b>Manage deployments › Edit › New version</b> so the URL stays the same.</p>
       <details><summary>Show the script</summary><pre class="code" id="gsCode"></pre></details>
     </section>
 
@@ -264,6 +271,14 @@ pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;fon
   </main>
 </div>
 </div>
+<dialog id="wipeDlg" aria-labelledby="wipeT" aria-describedby="wipeMsg">
+  <form method="dialog">
+    <h2 id="wipeT">This also erases your Google Sheet</h2>
+    <p id="wipeMsg"></p>
+    <p>This can't be undone. To keep the sheet as a record, choose <b>Keep sheet</b>: it is unlinked and left as it is, and only this browser starts fresh.</p>
+    <div class="tools dlg"><button type="submit" value="cancel" class="pri" autofocus>Cancel</button><button type="submit" value="keep">Keep sheet, start fresh</button><button type="submit" value="all" class="danger">Erase app and sheet</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -523,9 +538,20 @@ $("a-date").value=iso(today());
 
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
-$("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
- for(const r of S.rows)if(r.id)SY.gone[r.id]=1;saveSY();
- S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""},rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
+const blank=()=>({title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""});
+const wipe=markGone=>{if(markGone){for(const r of S.rows)if(r.id)SY.gone[r.id]=1;saveSY()}
+ S={track:blank(),rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;$("reset").textContent="Start fresh";fillSheet();refresh();renderRows()};
+$("reset").addEventListener("click",e=>{
+ // data already written to a linked sheet: ask properly, because the sheet would be cleared too
+ if(SY.url&&SY.at){const n=SY.ids.length,t=S.track.title;
+  $("wipeMsg").textContent=`At the last sync your linked sheet held ${n?`${n} campaign submission${n>1?"s":""}`:"no campaign submissions"}${t?`, the track sheet for "${t}"`:", your track sheet"} and your release plan. Start fresh clears all of that from the sheet as well as from this browser. Your photo projects are kept.`;
+  $("wipeDlg").showModal();return}
+ if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
+ wipe(true)});
+$("wipeDlg").addEventListener("close",()=>{const v=$("wipeDlg").returnValue;$("wipeDlg").returnValue="";
+ if(v==="all"){wipe(true);toast("Cleared here and in the sheet")}
+ else if(v==="keep"){SY.url="";SY.at=0;SY.ids=[];SY.h={};SY.gone={};saveSY();setState("Unlinked. Your sheet keeps its data; this browser started fresh.");wipe(false);toast("Started fresh. Your sheet is untouched")}
+ else $("reset").focus()});
 
 // ---------- routing ----------
 const VIEWS=["match","pitch","reels","campaign","plan","sheet"];
@@ -570,8 +596,8 @@ const sync=async(manual)=>{
   let push=false;const first=!SY.at;applying=true;
   for(const k in SEC){const [get,set]=SEC[k],local=JSON.stringify(get())!==SY.h[k],remote=(R.u[k]||0)>SY.at;
    const empty=k==="track"?!Object.keys(R.track).length:k==="projects"?!R.projects.length:!Object.keys(R.plan).length;
-   if(remote&&!empty&&(!local||R.u[k]>(S.edit||0)))set(k==="track"?R.track:k==="projects"?R.projects:R.plan);
-   if(local||empty||first)push=true}
+   if(remote&&!empty&&(first||!local||R.u[k]>(S.edit||0)))set(k==="track"?R.track:k==="projects"?R.projects:R.plan);
+   if(local||empty)push=true}
   // campaign rows: merge one by one, newest edit wins; a row missing on one side was deleted there or is new
   const L=new Map(S.rows.map(r=>[r.id,r])),known=new Set(SY.ids),out=[];
   const remoteRows=R.rows.map(r=>({...r,c:idOf(r.c),id:r.id||(push=true,rid()),u:r.id?r.u:Date.now()}));
