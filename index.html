@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Data can be linked to a Google Sheet that stays in sync. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Data can be linked to a Google Sheet that stays in sync, and similar artists can be suggested for the for-fans-of line. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%223 7 34 32%22%3E%3Cstyle%3E.s%7Bfill:%232236c4%7D.i%7Bstroke:%23141414%7D.b%7Bstroke:%23fff%7D%40media %28prefers-color-scheme:dark%29%7B.s%7Bfill:%238e9aff%7D.i%7Bstroke:%23ecebe7%7D.b%7Bstroke:%230e0e0d%7D%7D%3C/style%3E%3CclipPath id=%22k%22%3E%3Crect width=%2240%22 height=%2225.5%22/%3E%3C/clipPath%3E%3Ccircle class=%22s%22 cx=%2220%22 cy=%2221%22 r=%2212%22 clip-path=%22url%28%23k%29%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22%3E%3Cpath class=%22i%22 d=%22M5 25.5H35M9 31H17M21 31H31M14 36.5H26%22 stroke-width=%223%22/%3E%3Cpath class=%22b%22 d=%22M11 15.5H18M22 20.5H32%22 stroke-width=%222.4%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -20,22 +21,28 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}
 h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
+h1{font-size:24px;letter-spacing:-.03em;white-space:nowrap}
+h1 b{font-weight:700}h1 span{font-weight:400}
 h2{font-size:22px;margin-bottom:14px}
 a{color:var(--acc);text-underline-offset:3px}
 .page{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
-.top{padding:32px 0 20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--ink)}
-.top p{margin:8px 0 0;color:var(--mist);max-width:56ch}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"brand tag tools modes";align-items:center;gap:10px 20px;padding:14px 0;border-bottom:1px solid var(--ink)}
+.brand{grid-area:brand;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:38px;flex:none}
+.tag{grid-area:tag;margin:0;padding-left:20px;border-left:1px solid var(--line);color:var(--mist);font-size:14px;line-height:1.4;max-width:44ch}
+.top .tools{grid-area:tools}
+.top .tools button{min-height:40px;padding:6px 12px;font-size:14px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.top{position:relative;padding-top:76px}
-.modes{position:absolute;top:20px;right:0;display:flex;gap:4px}
+.modes{grid-area:modes;display:flex;gap:2px;padding-left:14px;border-left:1px solid var(--line)}
+@media(max-width:1000px){.tag{display:none}.top{grid-template-areas:"brand tag tools modes"}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand modes" "tools tools";padding:8px 0 12px}.modes{padding-left:0;border-left:0}}
 .modes button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--mist)}
 .modes button:hover{color:var(--ink);background:var(--soft)}
 .modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .modes svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .modes button[data-mode=dark][aria-pressed=true] svg{fill:currentColor}
 .modes button[data-mode=light][aria-pressed=true] svg circle{fill:currentColor}
-.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"sheet main";gap:40px;padding:28px 0 64px}
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"sheet main";gap:40px;padding:24px 0 64px}
 .sheet{grid-area:sheet;padding-right:36px;border-right:1px solid var(--line)}.main{grid-area:main}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "sheet";gap:24px}.sheet{border-right:0;padding-right:0;border-top:1px solid var(--ink);padding-top:24px}}
 label{display:block;font-size:14px;color:var(--mist);margin:14px 0 4px}
@@ -106,6 +113,11 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
 .note{font-size:13px;color:var(--mist)}
+.fofg{margin-top:12px}
+.fofg p{margin:0 0 6px;font-size:13px;color:var(--mist)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{min-height:36px;padding:4px 10px;font-size:14px;border-color:var(--line)}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kw{display:grid;gap:8px;justify-items:start}
 #moodNote{margin:6px 0 0}
 #moodNote b{color:var(--ink);font-weight:600}
@@ -147,17 +159,15 @@ button.danger:hover{background:var(--warn);opacity:.88}
 <body>
 <div class="page">
 <header class="top">
-  <div class="modes" role="group" aria-label="Appearance">
-    <button type="button" data-mode="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
-    <button type="button" data-mode="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
-  </div>
-  <div>
-    <h1>Atmos Outreach</h1>
-    <p>Place your track on the mood map, find the listeners who live there, and pitch them well.</p>
-  </div>
+  <div class="brand"><svg class="mark" viewBox="3 7 34 32" aria-hidden="true"><defs><clipPath id="sky"><rect x="0" y="0" width="40" height="25.5"/></clipPath></defs><circle cx="20" cy="21" r="12" clip-path="url(#sky)" style="fill:var(--acc)"/><g fill="none" stroke-linecap="round"><path d="M5 25.5H35M9 31H17M21 31H31M14 36.5H26" stroke-width="2.6" style="stroke:var(--ink)"/><path d="M11 15.5H18M22 20.5H32" stroke-width="2.2" style="stroke:var(--bg)"/></g></svg><h1><b>Atmos</b> <span>Outreach</span></h1></div>
+  <p class="tag">Place your track on the mood map, find its listeners, and pitch them well.</p>
   <div class="tools">
     <button id="copyData" type="button">Copy my data</button>
     <button id="reset" type="button">Start fresh</button>
+  </div>
+  <div class="modes" role="group" aria-label="Appearance">
+    <button type="button" data-mode="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+    <button type="button" data-mode="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
   </div>
 </header>
 
@@ -182,6 +192,8 @@ button.danger:hover{background:var(--warn);opacity:.88}
     <label id="tagLbl">Sound</label><div class="chips" id="tags" role="group" aria-labelledby="tagLbl"></div>
     <label for="f-inst">Instruments and textures</label><input id="f-inst">
     <label for="f-fans">For fans of</label><input id="f-fans">
+    <div class="tools" style="margin-top:8px"><button type="button" id="fofGo">Suggest artists</button></div>
+    <div id="fofOut" aria-live="polite"></div>
     <label for="f-story">The story or image behind it</label><textarea id="f-story"></textarea>
   </aside>
 
@@ -567,6 +579,46 @@ const setMode=m=>{if(m!=="dark")m="light";document.documentElement.setAttribute(
 let mode="light";try{mode=localStorage.getItem("atmos-mode")||"light"}catch(e){}
 setMode(mode);
 document.querySelector(".modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.mode;if(m)setMode(m)});
+
+// ---------- "for fans of" suggestions ----------
+// well-known reference artists per sound tag (offline), plus a live similar-artists lookup on Deezer
+const TAG_ARTISTS={ambient:["Brian Eno","Stars of the Lid","Harold Budd","Hiroshi Yoshimura","Loscil"],cinematic:["Jóhann Jóhannsson","Hildur Guðnadóttir","Ben Lukas Boysen","Dustin O'Halloran","Clint Mansell"],neoclassical:["Ólafur Arnalds","Nils Frahm","Max Richter","Hania Rani"],"post-rock":["Explosions in the Sky","Sigur Rós","Hammock","Mogwai","This Will Destroy You"],drone:["William Basinski","Tim Hecker","Sarah Davachi","Éliane Radigue"],"dark ambient":["Lustmord","Atrium Carceri","Kammarheit"],piano:["Nils Frahm","Hania Rani","Joep Beving","Library Tapes"],orchestral:["Max Richter","A Winged Victory for the Sullen","Jóhann Jóhannsson","Ólafur Arnalds"],electronic:["Jon Hopkins","Rival Consoles","Kiasmos","Bonobo"],"lo-fi":["Nujabes","Jinsang","Idealism","Kupla"]};
+const fansList=()=>($("f-fans").value||"").split(",").map(x=>x.trim()).filter(Boolean);
+const norm=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const toggleFan=name=>{let L=fansList();const i=L.findIndex(x=>norm(x)===norm(name));if(i>=0)L.splice(i,1);else L.push(name);
+ $("f-fans").value=L.join(", ");$("f-fans").dispatchEvent(new Event("input",{bubbles:true}));markPills()};
+const markPills=()=>{const L=new Set(fansList().map(norm));for(const b of document.querySelectorAll("#fofOut [data-fan]"))b.setAttribute("aria-pressed",L.has(norm(b.dataset.fan)))};
+const pills=(title,names,tips={})=>`<div class="fofg"><p>${title}</p><div class="pills">${names.map(n=>`<button type="button" data-fan="${esc(n)}" aria-pressed="false"${tips[n]?` title="${esc(tips[n])}"`:""}>${esc(n)}</button>`).join("")}</div></div>`;
+// Deezer's public API only offers JSONP; it runs in a sandboxed frame with no access to this page or its saved data
+let dzFrame=null,dzReady=null,dzN=0;const dzWait={};
+const deezer=path=>{if(!dzFrame){dzFrame=document.createElement("iframe");dzFrame.hidden=true;dzFrame.setAttribute("sandbox","allow-scripts");
+  dzFrame.srcdoc='<script>onmessage=function(e){var id=e.data.id,cb="c"+id,s=document.createElement("script"),t=setTimeout(function(){parent.postMessage({id:id,error:"timeout"},"*")},9000);window[cb]=function(d){clearTimeout(t);parent.postMessage({id:id,data:JSON.parse(JSON.stringify(d))},"*")};s.onerror=function(){clearTimeout(t);parent.postMessage({id:id,error:"network"},"*")};s.src="https://api.deezer.com/"+e.data.path+(e.data.path.indexOf("?")<0?"?":"&")+"output=jsonp&callback="+cb;document.body.appendChild(s)}<\/script>';
+  dzReady=new Promise(r=>dzFrame.onload=r);document.body.appendChild(dzFrame)}
+ return dzReady.then(()=>new Promise((res,rej)=>{const id=++dzN;dzWait[id]={res,rej};dzFrame.contentWindow.postMessage({id,path},"*")}))};
+window.addEventListener("message",e=>{if(!dzFrame||e.source!==dzFrame.contentWindow)return;const m=e.data||{},w=dzWait[m.id];if(!w)return;delete dzWait[m.id];
+ if(m.error||!m.data||m.data.error)w.rej(new Error(m.error||"lookup failed"));else w.res(m.data)});
+const similarOnline=async seeds=>{
+ const found=[];for(const q of seeds.slice(0,3)){const r=await deezer("search/artist?limit=3&q="+encodeURIComponent(q));const a=(r.data||[]).find(x=>norm(String(x.name))===norm(q))||(r.data||[])[0];if(a&&Number.isFinite(+a.id))found.push({id:+a.id,name:String(a.name)})}
+ const tally=new Map();
+ for(const f of found){const r=await deezer(`artist/${f.id}/related?limit=25`);for(const x of r.data||[]){const n=String(x.name||"").trim();if(!n)continue;const k=norm(n),t=tally.get(k)||{n,c:0,fans:+x.nb_fan||0};t.c++;tally.set(k,t)}}
+ const skip=new Set([...seeds,S.track.artist||""].map(norm));
+ return {found,list:[...tally.entries()].filter(([k])=>!skip.has(k)).map(([,v])=>v).sort((a,b)=>b.c-a.c||b.fans-a.fans).slice(0,12)}};
+$("fofGo").addEventListener("click",async()=>{
+ const tags=S.track.tags,cnt=new Map();for(const t of tags)for(const n of TAG_ARTISTS[t]||[])cnt.set(n,(cnt.get(n)||0)+1);
+ // artists shared by several of the track's tags first, then take turns across tags so each one is represented
+ const byTag=[...cnt.entries()].filter(([,c])=>c>1).map(([n])=>n);
+ for(let i=0;i<5&&byTag.length<10;i++)for(const t of tags){const n=(TAG_ARTISTS[t]||[])[i];if(n&&!byTag.includes(n)&&byTag.length<10)byTag.push(n)}
+ const seeds=fansList().length?fansList():byTag.slice(0,2);
+ const head=byTag.length?pills("From your sound tags",byTag):`<div class="fofg"><p>Tick a few sound tags above for genre-based suggestions.</p></div>`;
+ $("fofOut").innerHTML=head+(seeds.length?`<div class="fofg"><p>Looking up artists similar to ${esc(seeds.slice(0,3).join(", "))} on Deezer…</p></div>`:"");markPills();
+ if(!seeds.length)return;
+ try{const {found,list}=await similarOnline(seeds);
+  const tips=Object.fromEntries(list.map(v=>[v.n,`${v.fans.toLocaleString()} fans on Deezer`]));
+  $("fofOut").innerHTML=head+(list.length?pills(`Similar on Deezer to ${esc(found.map(f=>f.name).join(", "))}`,list.map(v=>v.n),tips):`<div class="fofg"><p>Deezer had no similar artists for ${esc(seeds.join(", "))}. Try different names in the field.</p></div>`)+`<div class="fofg"><p>Two or three names around your own size read best to curators; one household name is plenty.</p></div>`}
+ catch(err){$("fofOut").innerHTML=head+`<div class="fofg"><p>Couldn't reach Deezer just now, so only tag suggestions are shown. Check your connection and try again.</p></div>`}
+ markPills()});
+$("fofOut").addEventListener("click",e=>{const b=e.target.closest("[data-fan]");if(b)toggleFan(b.dataset.fan)});
+$("f-fans").addEventListener("input",markPills);
 
 // ---------- Google Sheet sync ----------
 const GS_SRC="// Atmos Outreach: Google Sheet sync\n// Paste into Extensions > Apps Script of a Google Sheet you own, then\n// Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).\n// The app's Google Sheet tab gives you this script with your own key filled in.\nconst SECRET = '__SECRET__';\n\nconst TABS = {\n  Campaign: ['id', 'Outlet', 'Audience', 'Sent on', 'Status', 'Follow up', 'Updated'],\n  Track: ['Field', 'Value'],\n  Projects: ['id', 'Project', 'Themes', 'Calm to tense (0-100)', 'Dark to luminous (0-100)'],\n  Plan: ['Date', 'Step', 'Done', 'Key']\n};\nconst SECTIONS = { Track: 'track', Projects: 'projects', Plan: 'plan', Campaign: 'campaign' };\nconst TRACK_FIELDS = [\n  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['date', 'Release date (YYYY-MM-DD)'],\n  ['link', 'Listening link'], ['mood', 'Mood keywords'], ['x', 'Calm to tense (0-100)'],\n  ['y', 'Dark to luminous (0-100)'], ['tags', 'Sound tags'], ['inst', 'Instruments and textures'],\n  ['fans', 'For fans of'], ['story', 'Story']\n];\nconst STATUSES = ['Drafted', 'Sent', 'Replied', 'Placed', 'Passed'];\n\nfunction ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }\n\nfunction tab_(name) {\n  const ss = ss_();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n    const def = ss.getSheetByName('Sheet1');\n    if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);\n  }\n  return sh;\n}\n\nfunction meta_() {\n  let sh = ss_().getSheetByName('_sync');\n  if (!sh) {\n    sh = ss_().insertSheet('_sync');\n    sh.getRange(1, 1, 4, 2).setValues([['track', 0], ['projects', 0], ['plan', 0], ['campaign', 0]]);\n    sh.hideSheet();\n  }\n  return sh;\n}\n\nfunction getU_() {\n  const o = {};\n  meta_().getRange(1, 1, 4, 2).getValues().forEach(function (r) { o[r[0]] = Number(r[1]) || 0; });\n  return o;\n}\n\nfunction setU_(sec, t) {\n  const sh = meta_();\n  const names = sh.getRange(1, 1, 4, 1).getValues().map(function (r) { return r[0]; });\n  sh.getRange(names.indexOf(sec) + 1, 2).setValue(t);\n}\n\nfunction rows_(name) {\n  const sh = tab_(name);\n  const n = sh.getLastRow() - 1;\n  return n > 0 ? sh.getRange(2, 1, n, TABS[name].length).getDisplayValues() : [];\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction read_() {\n  const track = {};\n  rows_('Track').forEach(function (r) {\n    const f = TRACK_FIELDS.filter(function (f) { return f[1] === r[0]; })[0];\n    if (f) track[f[0]] = r[1];\n  });\n  const projects = rows_('Projects').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], name: r[1], themes: r[2], x: r[3], y: r[4] };\n  });\n  const plan = {};\n  rows_('Plan').forEach(function (r) { if (r[3]) plan[r[3]] = r[2] === 'TRUE'; });\n  const rows = rows_('Campaign').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], o: r[1], c: r[2], d: r[3], s: r[4], u: Number(r[6]) || 0 };\n  });\n  return { track: track, projects: projects, plan: plan, rows: rows, u: getU_(), now: Date.now() };\n}\n\nfunction write_(name, vals, textCols) {\n  const sh = tab_(name);\n  const w = TABS[name].length;\n  const last = sh.getLastRow();\n  if (last > 1) {\n    const old = sh.getRange(2, 1, last - 1, w);\n    old.clearContent();\n    old.clearDataValidations();\n  }\n  if (!vals.length) return;\n  textCols.forEach(function (c) { sh.getRange(2, c, vals.length, 1).setNumberFormat('@'); });\n  sh.getRange(2, 1, vals.length, w).setValues(vals.map(function (r) {\n    return r.map(function (v) { return v === null || v === undefined ? '' : v; });\n  }));\n}\n\nfunction decorate_(audiences) {\n  const c = tab_('Campaign');\n  c.getRange(2, 5, 500, 1).setDataValidation(\n    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());\n  if (audiences && audiences.length) {\n    c.getRange(2, 3, 500, 1).setDataValidation(\n      SpreadsheetApp.newDataValidation().requireValueInList(audiences, true).setAllowInvalid(true).build());\n  }\n  c.hideColumns(1); c.hideColumns(7);\n  c.setColumnWidth(2, 260); c.setColumnWidth(3, 240);\n  const p = tab_('Projects'); p.hideColumns(1); p.setColumnWidth(2, 200); p.setColumnWidth(3, 320);\n  const t = tab_('Track'); t.setColumnWidth(1, 220); t.setColumnWidth(2, 460);\n  const pl = tab_('Plan'); pl.hideColumns(4); pl.setColumnWidth(2, 360);\n  const n = pl.getLastRow() - 1;\n  if (n > 0) pl.getRange(2, 3, n, 1).insertCheckboxes();\n}\n\nfunction doGet(e) {\n  if (!e || !e.parameter || e.parameter.key !== SECRET) return out_({ error: 'bad key' });\n  return out_(read_());\n}\n\nfunction doPost(e) {\n  let b;\n  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad json' }); }\n  if (b.key !== SECRET) return out_({ error: 'bad key' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const d = b.data, now = Date.now();\n    write_('Track', TRACK_FIELDS.map(function (f) {\n      const v = d.track[f[0]];\n      return [f[1], Array.isArray(v) ? v.join(', ') : String(v === undefined || v === null ? '' : v)];\n    }), [2]);\n    write_('Projects', d.projects.map(function (p) { return [p.id, p.name, p.themes, p.x, p.y]; }), [1, 2, 3]);\n    write_('Plan', d.plan.map(function (p) { return [p.date, p.step, p.done, p.key]; }), [1, 2, 4]);\n    write_('Campaign', d.rows.map(function (r) { return [r.id, r.o, r.c, r.d, r.s, r.f, r.u]; }), [1, 2, 3, 4, 6]);\n    ['track', 'projects', 'plan', 'campaign'].forEach(function (s) { setU_(s, now); });\n    decorate_(d.audiences);\n    return out_({ ok: true, now: now });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n// Runs automatically when you edit the sheet by hand, so the app knows what changed.\nfunction onEdit(e) {\n  const sh = e.range.getSheet();\n  const sec = SECTIONS[sh.getName()];\n  if (!sec || e.range.getRow() < 2) return;\n  const now = Date.now();\n  if (sec === 'campaign') {\n    for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) sh.getRange(r, 7).setValue(now);\n  }\n  setU_(sec, now);\n}\n";
