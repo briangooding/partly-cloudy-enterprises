@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Minimal record-sleeve styling with light and dark modes. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,7 @@
    COLOUR paper white or ink black, graphite greys, ultramarine accent for the track and best fits, red only for overdue
    TYPE Hanken Grotesk throughout, light numerals, semibold titles
    LAYOUT laptop: track sheet column left of a hairline, map and tabs right; phone: title, map, tabs, then track sheet */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--fogB:light-dark(#c9c9c4,#060606)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--fogB:light-dark(#c9c9c4,#060606)}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -28,9 +27,14 @@ a{color:var(--acc);text-underline-offset:3px}
 .top{padding:32px 0 20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--ink)}
 .top p{margin:8px 0 0;color:var(--mist);max-width:56ch}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--ink)}
-.seg button{border:0;min-width:62px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{position:relative;padding-top:76px}
+.modes{position:absolute;top:20px;right:0;display:flex;gap:4px}
+.modes button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-color:transparent;color:var(--mist)}
+.modes button:hover{color:var(--ink);background:var(--soft)}
+.modes button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.modes svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.modes button[data-mode=dark][aria-pressed=true] svg{fill:currentColor}
+.modes button[data-mode=light][aria-pressed=true] svg circle{fill:currentColor}
 .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"sheet main";gap:40px;padding:28px 0 64px}
 .sheet{grid-area:sheet;padding-right:36px;border-right:1px solid var(--line)}.main{grid-area:main}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "sheet";gap:24px}.sheet{border-right:0;padding-right:0;border-top:1px solid var(--ink);padding-top:24px}}
@@ -106,12 +110,15 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 <body>
 <div class="page">
 <header class="top">
+  <div class="modes" role="group" aria-label="Appearance">
+    <button type="button" data-mode="light" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+    <button type="button" data-mode="dark" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
   <div>
     <h1>Atmos Outreach</h1>
     <p>Place your track on the mood map, find the listeners who live there, and pitch them well.</p>
   </div>
   <div class="tools">
-    <div class="seg" role="group" aria-label="Appearance"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
     <button id="copyData" type="button">Copy my data</button>
     <button id="reset" type="button">Start fresh</button>
   </div>
@@ -369,11 +376,11 @@ const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"match";
 window.addEventListener("hashchange",route);
 
 // ---------- appearance ----------
-const setMode=m=>{if(m==="auto")document.documentElement.removeAttribute("data-mode");else document.documentElement.setAttribute("data-mode",m);
- for(const b of document.querySelectorAll(".seg button"))b.setAttribute("aria-pressed",b.dataset.mode===m);try{localStorage.setItem("atmos-mode",m)}catch(e){}};
-let mode="auto";try{mode=localStorage.getItem("atmos-mode")||"auto"}catch(e){}
+const setMode=m=>{if(m!=="dark")m="light";document.documentElement.setAttribute("data-mode",m);
+ for(const b of document.querySelectorAll(".modes button"))b.setAttribute("aria-pressed",b.dataset.mode===m);try{localStorage.setItem("atmos-mode",m)}catch(e){}};
+let mode="light";try{mode=localStorage.getItem("atmos-mode")||"light"}catch(e){}
 setMode(mode);
-document.querySelector(".seg").addEventListener("click",e=>{const m=e.target.dataset.mode;if(m)setMode(m)});
+document.querySelector(".modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.mode;if(m)setMode(m)});
 
 fillSheet();route();refresh();renderRows();
 }
