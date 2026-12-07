@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmos Outreach</title>
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a dark mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Similar to a music PR campaign tracker or playlist pitching tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a night-cinema mood: hushed, few hues, fine detail
+   IDEA a film score cue sheet laid over a mood map: where the track sits, who listens there
+   PICTURE the mood map (calm to tense, dark to luminous) with the track as a light and audiences as stars
+   COLOUR blue-black screen ground, mist ink, coral projector light for the track and best matches, teal for status
+   TYPE Instrument Serif for titles, Inter Tight for everything working
+   LAYOUT laptop: track sheet left, map and tabs right; phone: title, map, tabs, then track sheet */
+:root{color-scheme:dark;--bg:#101518;--panel:#182025;--line:#2a363c;--ink:#e7ecea;--mist:#93a5a8;--acc:#ff7a59;--teal:#5fbcae;--warn:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:28px;margin-bottom:12px}
+a{color:var(--teal)}
+.top{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.top p{margin:4px 0 0;color:var(--mist);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"sheet main";gap:24px;padding:16px max(4vw,16px) 48px;max-width:1360px}
+.sheet{grid-area:sheet}.main{grid-area:main}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "sheet"}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;color:var(--mist);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.rng{display:flex;justify-content:space-between;font-size:13px;color:var(--mist)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mist)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d08;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.chip span{display:inline-block;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.chip input:checked+span{background:var(--acc);border-color:var(--acc);color:#1a0d08}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs a{flex:none;padding:10px 14px;color:var(--mist);text-decoration:none;border-bottom:2px solid transparent;min-height:44px}
+.tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.view{display:none}.view.on{display:block}
+.fig{position:relative;min-height:360px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,#1d2b30,#0c1114);border:1px solid var(--line);touch-action:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Inter Tight",sans-serif;fill:var(--mist)}
+.hint{font-size:13px;color:var(--mist);margin:6px 0 0}
+.list{display:grid;gap:10px;margin-top:16px}
+.m{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.m .pct{font:28px/1 "Instrument Serif",serif;color:var(--acc);white-space:nowrap}
+.m h3{margin:0;font-size:16px;font-weight:600}
+.m p{margin:4px 0 0;font-size:15px;color:var(--mist)}
+.m .meta{font-size:13px;color:var(--mist);margin-top:6px}
+.m .act{display:flex;flex-direction:column;gap:6px}
+@media(max-width:560px){.m{grid-template-columns:44px minmax(0,1fr)}.m .act{grid-column:1/-1;flex-direction:row}}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:15px/1.6 "Inter Tight",sans-serif;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stats b{display:block;font:34px/1 "Instrument Serif",serif}
+.stats span{font-size:13px;color:var(--mist)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mist);font-size:13px}
+td.n{white-space:nowrap}
+td select{min-height:36px;padding:4px 6px;font-size:14px}
+.due{color:var(--warn)}
+.st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:110px 28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.tl .d{font:22px/1.1 "Instrument Serif",serif;white-space:nowrap}
+.tl .d small{display:block;font:13px "Inter Tight",sans-serif;color:var(--mist)}
+.tl input{width:22px;min-height:22px;margin-top:4px;accent-color:var(--teal)}
+.tl li.done .t{opacity:.5;text-decoration:line-through}
+.tl li.past:not(.done) .d{color:var(--warn)}
+.tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
+.note{font-size:13px;color:var(--mist)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--teal);color:#06201c;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mist);min-height:32px}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}.toast{transition:none}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.7}}
+.pulse{animation:pulse 3.2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Atmos Outreach</h1>
+    <p>Place your track on the mood map, find the listeners who live there, and pitch them well.</p>
+  </div>
+  <div class="tools">
+    <button id="copyData" type="button">Copy my data</button>
+    <button id="reset" type="button">Start fresh</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="sheet panel" aria-label="Track sheet">
+    <h2>Track sheet</h2>
+    <p class="note" id="sampleNote">Filled with a sample track. Replace it with yours; everything saves in this browser.</p>
+    <label for="f-title">Track title</label><input id="f-title">
+    <label for="f-artist">Artist name</label><input id="f-artist">
+    <div class="row2">
+      <div><label for="f-len">Length</label><input id="f-len" placeholder="4:12"></div>
+      <div><label for="f-date">Release date</label><input id="f-date" type="date"></div>
+    </div>
+    <label for="f-link">Private listening link</label><input id="f-link" type="url">
+    <label for="f-x">Calm to tense</label>
+    <input id="f-x" type="range" min="0" max="100"><div class="rng"><span>Still</span><span>Building</span><span>Tense</span></div>
+    <label for="f-y">Dark to luminous</label>
+    <input id="f-y" type="range" min="0" max="100"><div class="rng"><span>Nocturnal</span><span>Dusk</span><span>Luminous</span></div>
+    <label id="tagLbl">Sound</label><div class="chips" id="tags" role="group" aria-labelledby="tagLbl"></div>
+    <label for="f-inst">Instruments and textures</label><input id="f-inst">
+    <label for="f-fans">For fans of</label><input id="f-fans">
+    <label for="f-story">The story or image behind it</label><textarea id="f-story"></textarea>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs" aria-label="Sections">
+      <a href="#match">Audiences</a><a href="#pitch">Pitch writer</a><a href="#campaign">Campaign</a><a href="#plan">Release plan</a>
+    </nav>
+
+    <section class="view" id="v-match">
+      <div class="fig" id="map" aria-label="Mood map: drag the light to move your track"><svg id="mapSvg" role="img"></svg></div>
+      <p class="hint">Drag the light to change the track's mood. Lines join it to the five audiences that fit best.</p>
+      <div class="list" id="matches"></div>
+    </section>
+
+    <section class="view" id="v-pitch">
+      <h2>Pitch writer</h2>
+      <div class="row2">
+        <div><label for="p-ch">Audience</label><select id="p-ch"></select></div>
+        <div><label for="p-name">Their name (optional)</label><input id="p-name" placeholder="Curator or creator"></div>
+      </div>
+      <pre class="out" id="pitchOut" aria-live="polite"></pre>
+      <div class="tools"><button class="pri" id="copyPitch" type="button">Copy pitch</button><button id="logPitch" type="button">Log as sent</button></div>
+      <p class="note">Read it aloud once and change one line to make it yours. Personal beats polished.</p>
+    </section>
+
+    <section class="view" id="v-campaign">
+      <h2>Campaign</h2>
+      <div class="stats" id="stats"></div>
+      <div class="scroll"><table><thead><tr><th>Outlet</th><th>Audience</th><th>Sent</th><th>Status</th><th>Follow up</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <form id="addRow" class="row2" style="margin-top:12px;align-items:end">
+        <div><label for="a-out">Outlet or person</label><input id="a-out" required></div>
+        <div><label for="a-ch">Audience</label><select id="a-ch"></select></div>
+        <div><label for="a-date">Sent on</label><input id="a-date" type="date"></div>
+        <div><button class="pri" type="submit" style="width:100%;margin-top:12px">Add submission</button></div>
+      </form>
+      <p class="note">Follow-ups fall due 7 days after sending; one polite nudge, then let it go.</p>
+    </section>
+
+    <section class="view" id="v-plan">
+      <h2>Release plan</h2>
+      <p class="note" id="planNote"></p>
+      <ul class="tl" id="plan"></ul>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const TAGS=["ambient","cinematic","neoclassical","post-rock","drone","dark ambient","piano","orchestral","electronic","lo-fi"];
+// x: calm(0)→tense(100), y: dark(0)→luminous(100)
+const CH=[
+ {id:"spotify",n:"Spotify editorial pitch",k:"editorial",x:50,y:50,t:["ambient","cinematic","neoclassical","piano","electronic","lo-fi"],e:1,u:"https://artists.spotify.com",h:"Pitch the unreleased track inside Spotify for Artists at least 7 days before release (3 weeks is safer). Name the mood, instruments and the moment it soundtracks."},
+ {id:"curators",n:"Independent playlist curators",k:"playlist",x:42,y:55,t:["ambient","cinematic","neoclassical","post-rock","electronic","lo-fi","piano"],e:2,u:"https://www.submithub.com",h:"Use SubmitHub or Groover to reach curators of focus, sleep, cinematic and study playlists. Pick 10 whose lists you'd actually play; small and loyal beats big and random."},
+ {id:"bandcamp",n:"Bandcamp listeners",k:"community",x:35,y:38,t:["ambient","drone","neoclassical","dark ambient","post-rock"],e:1,u:"https://bandcamp.com",h:"Tag precisely (ambient, drone, modern classical, cinematic) so tag-browsers find you. Buy and follow like-minded artists; their fans see your activity."},
+ {id:"r-ambient",n:"r/ambientmusic",k:"community",x:18,y:48,t:["ambient","drone"],e:1,u:"https://www.reddit.com/r/ambientmusic",h:"Read the rules first; most music subs limit self-promotion. Share others' work for a while, then post yours with how you made it."},
+ {id:"r-postrock",n:"r/postrock",k:"community",x:66,y:56,t:["post-rock","cinematic","orchestral"],e:1,u:"https://www.reddit.com/r/postrock",h:"Fits slow-building, crescendo tracks. Check self-promo rules and post on the allowed days with a line about the build."},
+ {id:"r-neo",n:"r/neoclassical",k:"community",x:30,y:64,t:["neoclassical","piano","orchestral"],e:1,u:"https://www.reddit.com/r/neoclassical",h:"Piano- and strings-led pieces land here. Mention the instruments and recording setup; this crowd asks."},
+ {id:"r-dark",n:"r/darkambient",k:"community",x:72,y:14,t:["dark ambient","drone"],e:1,u:"https://www.reddit.com/r/darkambient",h:"Only for genuinely shadowed, unsettling pieces. Describe the textures and the image behind them."},
+ {id:"sync",n:"Sync music libraries",k:"sync",x:60,y:62,t:["cinematic","orchestral","piano","post-rock","electronic","ambient"],e:3,u:"https://www.musicbed.com",h:"Musicbed, Artlist, Songtradr and Marmoset license music to filmmakers and brands. Each has its own artist application; send instrumentals plus stems, and expect a slow, selective reply."},
+ {id:"film",n:"Indie and student filmmakers",k:"film",x:70,y:40,t:["cinematic","orchestral","dark ambient","drone","piano","ambient"],e:2,u:"https://vimeo.com",h:"Offer a free festival licence for short films in exchange for a credit. Find directors on Vimeo, film-school boards and festival lineups; reference a scene of theirs."},
+ {id:"games",n:"Indie game developers",k:"game",x:55,y:32,t:["ambient","electronic","cinematic","dark ambient","drone"],e:2,u:"https://itch.io",h:"Atmospheric games need loopable beds. Browse itch.io devlogs and game jams; offer a loop version and stems."},
+ {id:"youtube",n:"Ambience and study-mix channels",k:"creators",x:24,y:62,t:["ambient","lo-fi","piano","neoclassical"],e:2,u:"https://www.youtube.com",h:"Long ambience, rain and study mixes credit artists in descriptions. Send a short note with a download link and your preferred credit line."},
+ {id:"reels",n:"Travel and cinematic b-roll creators",k:"creators",x:56,y:76,t:["cinematic","post-rock","electronic","orchestral","ambient"],e:2,u:"https://www.instagram.com",h:"Videographers need moving, wordless music. Offer free use for a tag; pair it with your own visual reels so the sound has a face."},
+ {id:"wellness",n:"Meditation, yoga and sleep creators",k:"wellness",x:8,y:72,t:["ambient","drone","piano"],e:2,u:"https://insighttimer.com",h:"Very still, beatless pieces suit teachers and sleep apps. Offer extended edits (10 to 30 minutes) without sudden swells."},
+ {id:"podcasts",n:"Story and documentary podcasts",k:"podcast",x:44,y:40,t:["ambient","piano","cinematic","electronic"],e:2,u:"",h:"Narrative shows need beds under voice. Offer 30- and 60-second edits with no lead melody in the speech range."},
+ {id:"press",n:"Ambient and experimental press",k:"press",x:38,y:32,t:["ambient","drone","neoclassical","dark ambient"],e:3,u:"https://acloserlisten.com",h:"Sites like A Closer Listen and Headphone Commute review this field. Check their submission pages, send a private link and a three-line bio; they favour full releases."},
+ {id:"radio",n:"Ambient radio shows",k:"radio",x:20,y:44,t:["ambient","drone","neoclassical"],e:2,u:"https://www.hos.com",h:"Long-running programmes like Hearts of Space and online ambient streams take submissions or follow hosts' picks. Send a WAV link and timing notes."},
+ {id:"visual",n:"Photographers and visual artists",k:"collab",x:50,y:66,t:["cinematic","ambient","post-rock","piano","neoclassical"],e:1,u:"",h:"Trade: your score for their images or video, and both of you post. Each of you reaches the other's audience."}
+];
+const KIND={editorial:"Editorial",playlist:"Playlists",community:"Community",sync:"Sync",film:"Film",game:"Games",creators:"Creators",wellness:"Wellness",podcast:"Podcast",press:"Press",radio:"Radio",collab:"Collaboration"};
+const EFF=["","Quick","Moderate","Slow, selective"];
+const STATUS=[["Drafted","#93a5a8"],["Sent","#5fbcae"],["Replied","#f2c14e"],["Placed","#ff7a59"],["Passed","#4a5a60"]];
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const [y,m,d]=(s||"").split("-").map(Number);return y?new Date(y,m-1,d):null};
+const addD=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const fmt=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+const sample=()=>({sample:true,
+ track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",date:iso(addD(today(),24)),link:"",x:38,y:34,tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
+ rows:[
+  {o:"Quiet Focus playlist",c:"curators",d:iso(addD(today(),-9)),s:"Sent"},
+  {o:"Short film by a graduating director",c:"film",d:iso(addD(today(),-4)),s:"Replied"},
+  {o:"Musicbed artist application",c:"sync",d:iso(addD(today(),-2)),s:"Sent"},
+  {o:"Night-walk ambience channel",c:"youtube",d:"",s:"Drafted"}],
+ done:{}});
+let S;
+try{S=JSON.parse(localStorage.getItem("atmos")||"null")}catch(e){S=null}
+if(!S||!S.track)S=sample();
+const save=()=>{try{localStorage.setItem("atmos",JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast("Copy was blocked; select the text instead")}};
+
+// ---------- matching ----------
+const score=c=>{const T=S.track;const ov=T.tags.filter(t=>c.t.includes(t)).length;const tag=T.tags.length?ov/T.tags.length:.5;const dist=Math.hypot(c.x-T.x,c.y-T.y)/100;return Math.round(Math.max(0,.55*tag+.45*(1-Math.min(dist,1)))*100)};
+const ranked=()=>CH.map(c=>({...c,s:score(c)})).sort((a,b)=>b.s-a.s);
+const moodWords=()=>{const {x,y}=S.track;const a=x<35?"slow-breathing, still":x<65?"patient, slowly building":"tense, swelling";const b=y<35?"nocturnal":y<65?"dusky, half-lit":"luminous, open";return `${a} and ${b}`};
+
+// ---------- map ----------
+const svg=$("mapSvg"),fig=$("map");
+const P={l:40,r:24,t:28,b:34};
+const drawMap=()=>{
+ const W=fig.clientWidth,H=fig.clientHeight,iw=W-P.l-P.r,ih=H-P.t-P.b;
+ const X=v=>P.l+v/100*iw,Y=v=>P.t+(1-v/100)*ih;
+ const R=ranked(),top=R.slice(0,5),T=S.track,tx=X(T.x),ty=Y(T.y);
+ let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>`;
+ s+=`<line x1="${X(50)}" y1="${P.t}" x2="${X(50)}" y2="${P.t+ih}" stroke="#2a363c" stroke-dasharray="2 5"/><line x1="${P.l}" y1="${Y(50)}" x2="${P.l+iw}" y2="${Y(50)}" stroke="#2a363c" stroke-dasharray="2 5"/>`;
+ s+=`<text x="${P.l}" y="${H-10}">Still</text><text x="${P.l+iw}" y="${H-10}" text-anchor="end">Tense</text>`;
+ s+=`<text x="12" y="${P.t+4}" transform="rotate(90 12 ${P.t+4})">Luminous</text><text x="12" y="${P.t+ih}" text-anchor="end" transform="rotate(90 12 ${P.t+ih})">Nocturnal</text>`;
+ s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" stroke="#ff7a59" stroke-opacity=".35"/>`).join("");
+ s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?6:3.5}" fill="${isTop?"#ff7a59":"#93a5a8"}" fill-opacity="${isTop?1:.6}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
+ const short=W<520;
+ // labels go right or left of their dot; on each side, push apart so none overlap or touch the track title
+ const lab=top.map(c=>{const cx=X(c.x);return {c,cx,right:cx<W*.62,ly:Y(c.y)+4}});
+ for(const side of [true,false]){const g=lab.filter(l=>l.right===side).sort((a,b)=>a.ly-b.ly);for(let i=1;i<g.length;i++)if(g[i].ly-g[i-1].ly<17)g[i].ly=g[i-1].ly+17}
+ s+=lab.map(({c,cx,right,ly})=>{const nm=short?c.n.split(" ").slice(0,2).join(" "):c.n;return `<text x="${cx+(right?10:-10)}" y="${ly}" text-anchor="${right?"start":"end"}" style="fill:#e7ecea;paint-order:stroke;stroke:#0f1619;stroke-width:4px">${esc(nm)}</text>`}).join("");
+ s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="46" fill="url(#glow)"/><circle id="dot" cx="${tx}" cy="${ty}" r="11" fill="#ffd9cc" stroke="#ff7a59" stroke-width="3" style="cursor:grab"/>`;
+ s+=`<text x="${Math.max(P.l+60,Math.min(W-P.r-60,tx))}" y="${ty<H-60?ty+32:ty-20}" text-anchor="middle" style="fill:#ffd9cc;font-weight:600;paint-order:stroke;stroke:#0f1619;stroke-width:4px">${esc(T.title||"Your track")}</text>`;
+ svg.innerHTML=s;
+};
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(fig);
+let drag=false;
+const moveTo=e=>{const r=fig.getBoundingClientRect(),iw=r.width-P.l-P.r,ih=r.height-P.t-P.b;
+ S.track.x=Math.round(Math.max(0,Math.min(100,(e.clientX-r.left-P.l)/iw*100)));S.track.y=Math.round(Math.max(0,Math.min(100,(1-(e.clientY-r.top-P.t)/ih)*100)));
+ $("f-x").value=S.track.x;$("f-y").value=S.track.y;refresh()};
+fig.addEventListener("pointerdown",e=>{drag=true;fig.setPointerCapture(e.pointerId);moveTo(e)});
+fig.addEventListener("pointermove",e=>{if(drag)moveTo(e)});
+fig.addEventListener("pointerup",()=>{drag=false});
+
+const renderMatches=()=>{$("matches").innerHTML=ranked().map(c=>`<article class="m"><div class="pct">${c.s}%</div><div><h3>${esc(c.n)}</h3><p>${esc(c.h)}</p><div class="meta">${KIND[c.k]} · ${EFF[c.e]}${c.u?` · <a href="${c.u}" target="_blank" rel="noopener">${new URL(c.u).hostname.replace("www.","")}</a>`:""}</div></div><div class="act"><button type="button" data-pitch="${c.id}">Write pitch</button><button type="button" data-add="${c.id}">Track it</button></div></article>`).join("")};
+$("matches").addEventListener("click",e=>{const p=e.target.dataset.pitch,a=e.target.dataset.add;
+ if(p){$("p-ch").value=p;location.hash="pitch"}
+ if(a){const c=CH.find(x=>x.id===a);S.rows.push({o:c.n,c:a,d:"",s:"Drafted"});save();renderRows();toast("Added to campaign as a draft")}});
+
+// ---------- pitch ----------
+const chOpts=()=>ranked().map(c=>`<option value="${c.id}">${esc(c.n)} (${c.s}%)</option>`).join("");
+const pitch=()=>{
+ const T=S.track,c=CH.find(x=>x.id===$("p-ch").value)||CH[0],who=$("p-name").value.trim();
+ const hi=who?`Hi ${who},`:"Hi there,",tags=T.tags.join(", ")||"atmospheric";
+ const name=T.title||"my new track",art=T.artist||"me",fans=T.fans?`\nFor fans of ${T.fans}.`:"";
+ const link=T.link?`\nListen (private): ${T.link}`:"\nHappy to send a private listening link.";
+ const rel=parse(T.date)?` out ${fmt(parse(T.date))}`:"";
+ const len=T.len?` (${T.len})`:"",inst=T.inst?` Built from ${T.inst}.`:"";
+ const story=T.story?`\n\n${T.story}`:"";
+ const sig=`\n\nThank you for listening,\n${art}`;
+ const hashtags=T.tags.map(t=>"#"+t.replace(/[^a-z]/g,"")).concat(["#atmosphericmusic","#instrumental"]).join(" ");
+ const m=moodWords();
+ const tpl={
+  editorial:`Mood: ${m}. Genre: ${tags}.${inst}${story}\n\nBest moment to hear it: late evening, headphones, a window. It belongs beside quiet cinematic and focus listening.${fans}`,
+  playlist:`Subject: ${name}, for your playlist\n\n${hi}\n\nI've been listening to your playlist and think "${name}"${len} could sit well in it. It's ${m}: ${tags}.${inst}${story}${fans}${link}\n\nIf it isn't right, no reply needed.${sig}`,
+  community:`Title: ${art} - ${name} [${tags}]${len}\n\nI made this ${m} piece.${inst}${story}\n\nHappy to answer anything about how it was made. What do you listen to in this space lately?`,
+  sync:`Subject: Instrumental for your catalogue: ${name}\n\n${hi}\n\nI write ${tags} instrumentals and would like to submit "${name}"${len}. It's ${m}, suited to reflective scenes, landscapes and quiet endings.${inst}\n\nI own the master and composition outright and can supply stems, a 60-second cut and a loop.${link}${sig}`,
+  film:`Subject: Free score for your short: ${name}\n\n${hi}\n\nI saw your work and the atmosphere stuck with me. I compose ${tags} music, and "${name}" is ${m}.${story}\n\nIf it fits a scene, you're welcome to use it free for festivals in exchange for a credit. I can also edit it to picture.${link}${sig}`,
+  game:`Subject: Atmospheric music for your game\n\n${hi}\n\nI've been following your devlog. My track "${name}" is ${m} (${tags}) and could work as an exploration or menu bed. I can supply a seamless loop and stems.${link}${sig}`,
+  creators:`Subject: Music for your videos: ${name}\n\n${hi}\n\nYour videos have the slow, cinematic feel my music is written for. "${name}" is ${m}.${inst}\n\nYou're welcome to use it with a credit ("Music: ${art} - ${name}").${link}${sig}\n\n---\nCaption for your own post:\n${name}. ${m.charAt(0).toUpperCase()+m.slice(1)}.\n${hashtags}`,
+  wellness:`Subject: Still music for practice and sleep\n\n${hi}\n\n"${name}" is a ${m} piece (${tags}) with no sudden swells.${inst} I can make a 20-minute extended version for meditation or sleep sessions.${link}${sig}`,
+  podcast:`Subject: Bed music for your episodes\n\n${hi}\n\nI make ${tags} music that sits under voice. "${name}" is ${m}, and I can cut 30- and 60-second beds from it.${link}${sig}`,
+  press:`Subject: New release: ${art} - ${name}${rel}\n\n${hi}\n\n"${name}"${len}${rel}. ${m.charAt(0).toUpperCase()+m.slice(1)}; ${tags}.${inst}${story}${fans}${link}\n\nBio: ${art} makes cinematic, atmospheric music. Artwork and press photos on request.${sig}`,
+  radio:`Subject: For your show: ${name}\n\n${hi}\n\n"${name}"${len} is ${m}: ${tags}.${inst} Clean intro and fade; WAV available.${link}${sig}`,
+  collab:`Subject: Your images, my music?\n\n${hi}\n\nYour work has the mood I write toward. "${name}" is ${m}. Would you make a piece of visual work to it, or let me score one of yours? We'd both post and tag each other.${link}${sig}`
+ };
+ $("pitchOut").textContent=(c.k==="editorial"?"Spotify for Artists pitch field (500 characters max):\n\n":"")+tpl[c.k];
+};
+$("p-ch").addEventListener("change",pitch);$("p-name").addEventListener("input",pitch);
+$("copyPitch").addEventListener("click",()=>copy($("pitchOut").textContent,"Pitch copied"));
+$("logPitch").addEventListener("click",()=>{const c=CH.find(x=>x.id===$("p-ch").value);S.rows.push({o:$("p-name").value.trim()||c.n,c:c.id,d:iso(today()),s:"Sent"});save();renderRows();toast("Logged in campaign")});
+
+// ---------- campaign ----------
+const renderRows=()=>{
+ const t=today();
+ $("rows").innerHTML=S.rows.map((r,i)=>{const c=CH.find(x=>x.id===r.c);const sent=parse(r.d);const fu=sent&&r.s==="Sent"?addD(sent,7):null;const due=fu&&fu<=t;
+  return `<tr><td>${esc(r.o)}</td><td>${esc(c?KIND[c.k]:"")}</td><td class="n">${sent?fmt(sent):"Not yet"}</td><td><span class="st" style="background:${(STATUS.find(s=>s[0]===r.s)||STATUS[0])[1]}"></span><select data-i="${i}" aria-label="Status">${STATUS.map(s=>`<option${s[0]===r.s?" selected":""}>${s[0]}</option>`).join("")}</select></td><td class="n${due?" due":""}">${fu?(due?"Due "+fmt(fu):fmt(fu)):""}</td><td><button type="button" data-del="${i}" aria-label="Remove ${esc(r.o)}">×</button></td></tr>`}).join("")||`<tr><td colspan="6" class="note">No submissions yet. Pick an audience and press Track it.</td></tr>`;
+ const n=S.rows.filter(r=>r.s!=="Drafted").length,rep=S.rows.filter(r=>["Replied","Placed","Passed"].includes(r.s)).length,pl=S.rows.filter(r=>r.s==="Placed").length;
+ const dueN=S.rows.filter(r=>{const s=parse(r.d);return s&&r.s==="Sent"&&addD(s,7)<=t}).length;
+ $("stats").innerHTML=[[n,"sent"],[n?Math.round(rep/n*100)+"%":"–","reply rate"],[pl,"placed"],[dueN,"follow-ups due"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+};
+$("rows").addEventListener("change",e=>{const i=e.target.dataset.i;if(i!=null){const r=S.rows[i];r.s=e.target.value;if(r.s==="Sent"&&!r.d)r.d=iso(today());save();renderRows()}});
+$("rows").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!=null){const gone=S.rows.splice(i,1)[0];save();renderRows();toast(`Removed ${gone.o}`)}});
+$("addRow").addEventListener("submit",e=>{e.preventDefault();S.rows.push({o:$("a-out").value.trim(),c:$("a-ch").value,d:$("a-date").value,s:$("a-date").value?"Sent":"Drafted"});$("a-out").value="";save();renderRows()});
+
+// ---------- plan ----------
+const STEPS=[
+ [-28,"Finish master and artwork","Master at about -14 LUFS for streaming; make a square cover and a 9:16 still from your visual work. Upload to your distributor now."],
+ [-21,"Pitch Spotify editorial","Inside Spotify for Artists, on the unreleased track. Use the Pitch writer's editorial text."],
+ [-21,"Cut short visuals","Three 15 to 30 second vertical clips that match the mood, for Reels, Shorts and TikTok."],
+ [-14,"Apply to sync libraries","Send instrumental, stems and a 60-second cut. Slow replies; start early."],
+ [-10,"Send press emails","Private link, three-line bio, artwork. Ambient press prefers time to listen."],
+ [-7,"Share the pre-save","One post with a clip and the story behind the track."],
+ [0,"Release day","Post a clip, update Bandcamp tags, share in communities whose rules allow it."],
+ [2,"Pitch playlist curators","Most independent curators want released tracks. Ten careful picks."],
+ [7,"Follow up once","Short and friendly, on anything marked Sent a week ago."],
+ [10,"Reach filmmakers, game devs and creators","Offer the track for credit; these placements keep paying back for months."],
+ [30,"Look back","Which audiences replied and placed? Aim the next release at them first."]];
+const renderPlan=()=>{
+ const r=parse(S.track.date),t=today();
+ if(!r){$("planNote").textContent="Set a release date on the track sheet to see the timeline.";$("plan").innerHTML="";return}
+ const days=Math.round((r-t)/864e5);
+ $("planNote").textContent=days>0?`${days} days until release. Steps in yellow are overdue.`:days===0?"Release day.":`Released ${-days} days ago.`;
+ $("plan").innerHTML=STEPS.map(([o,b,p],i)=>{const d=addD(r,o),k=`${S.track.date}:${i}`,done=!!S.done[k];
+  return `<li class="${done?"done":""}${d<t?" past":""}"><div class="d">${fmt(d)}<small>${o===0?"Release":o<0?`${-o} days before`:`${o} days after`}</small></div><input type="checkbox" data-k="${k}" aria-label="Done: ${esc(b)}"${done?" checked":""}><div class="t"><b>${b}</b><p>${p}</p></div></li>`}).join("");
+};
+$("plan").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.done[k]=e.target.checked;save();renderPlan()}});
+
+// ---------- sheet ----------
+$("tags").innerHTML=TAGS.map(t=>`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
+const F={title:"f-title",artist:"f-artist",len:"f-len",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story"};
+const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value);$("sampleNote").hidden=!S.sample};
+const refresh=()=>{drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();save()};
+document.querySelector(".sheet").addEventListener("input",e=>{
+ const k=Object.keys(F).find(k=>F[k]===e.target.id);
+ if(k)S.track[k]=(k==="x"||k==="y")?+e.target.value:e.target.value;
+ if(e.target.closest("#tags"))S.track.tags=[...$("tags").querySelectorAll("input:checked")].map(c=>c.value);
+ S.sample=false;$("sampleNote").hidden=true;refresh()});
+$("a-ch").innerHTML=CH.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join("");
+$("a-date").value=iso(today());
+
+$("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
+let armed=false;
+$("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
+ S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:""},rows:[],done:{}};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
+
+// ---------- routing ----------
+const VIEWS=["match","pitch","campaign","plan"];
+const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"match";
+ for(const x of VIEWS)$("v-"+x).classList.toggle("on",x===v);
+ for(const a of document.querySelectorAll(".tabs a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v);
+ if(v==="match")drawMap()};
+window.addEventListener("hashchange",route);
+
+fillSheet();route();refresh();renderRows();
+}
+</script>
+</body>
+</html>
