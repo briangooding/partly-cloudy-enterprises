@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
-<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
+<meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +100,9 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 .tl li.past:not(.done) .d{color:var(--warn)}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
 .note{font-size:13px;color:var(--mist)}
+.kw{display:grid;gap:8px;justify-items:start}
+#moodNote{margin:6px 0 0}
+#moodNote b{color:var(--ink);font-weight:600}
 .m.sel{box-shadow:inset 3px 0 0 var(--acc);padding-left:16px;background:var(--soft)}
 .reel{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:32px;margin-top:20px}
 .phone{aspect-ratio:9/16;border:1px solid var(--ink);background:linear-gradient(var(--fogT),var(--fogB));display:flex;flex-direction:column;justify-content:space-between;padding:16px;position:sticky;top:16px}
@@ -156,6 +159,9 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
       <div><label for="f-date">Release date</label><input id="f-date" type="date"></div>
     </div>
     <label for="f-link">Private listening link</label><input id="f-link" type="url">
+    <label for="f-mood">Mood keywords</label>
+    <div class="kw"><input id="f-mood" placeholder="foggy, melancholy, hopeful" autocomplete="off"><button type="button" id="moodGo">Recalculate</button></div>
+    <p class="note" id="moodNote">Comma-separated. Places the track on the map and sharpens matches.</p>
     <label for="f-x">Calm to tense</label>
     <input id="f-x" type="range" min="0" max="100"><div class="rng"><span>Still</span><span>Building</span><span>Tense</span></div>
     <label for="f-y">Dark to luminous</label>
@@ -260,6 +266,11 @@ const CH=[
  {id:"radio",n:"Ambient radio shows",k:"radio",x:20,y:44,t:["ambient","drone","neoclassical"],e:2,u:"https://www.hos.com",h:"Long-running programmes like Hearts of Space and online ambient streams take submissions or follow hosts' picks. Send a WAV link and timing notes."},
  {id:"visual",n:"Photographers and visual artists",k:"collab",x:50,y:66,t:["cinematic","ambient","post-rock","piano","neoclassical"],e:1,u:"",h:"Trade: your score for their images or video, and both of you post. Each of you reaches the other's audience."}
 ];
+// where each mood word sits on the map [calm 0 → tense 100, dark 0 → luminous 100]; a judgement call, editable here
+const LEX={serene:[8,72],peaceful:[8,70],calm:[10,60],still:[6,50],stillness:[6,50],quiet:[12,50],meditative:[6,58],sleepy:[6,40],gentle:[14,66],tender:[18,62],intimate:[20,52],soft:[14,62],dreamy:[22,66],dreamlike:[22,64],floating:[16,70],weightless:[14,74],ethereal:[22,80],airy:[20,82],hazy:[24,44],foggy:[26,34],misty:[24,40],fog:[26,34],mist:[24,40],nostalgic:[28,44],wistful:[28,46],bittersweet:[34,52],melancholy:[30,26],melancholic:[30,26],sad:[30,22],sorrowful:[32,20],mournful:[32,18],lonely:[28,20],lonesome:[28,20],isolated:[34,18],cold:[44,26],icy:[46,30],wintry:[38,34],nocturnal:[30,10],night:[30,12],midnight:[34,8],dusk:[32,34],twilight:[32,32],dawn:[26,74],morning:[28,78],sunrise:[34,84],warm:[24,70],hopeful:[42,80],uplifting:[56,86],joyful:[52,90],bright:[46,90],luminous:[36,90],radiant:[48,92],open:[36,80],vast:[44,62],expansive:[46,64],spacious:[30,60],cinematic:[56,56],sweeping:[64,70],soaring:[66,82],epic:[80,72],triumphant:[84,86],heroic:[82,80],building:[60,52],swelling:[66,56],rising:[62,66],driving:[74,54],urgent:[88,46],restless:[72,40],anxious:[82,30],tense:[86,34],suspense:[84,26],suspenseful:[84,26],uneasy:[74,24],unsettling:[78,16],eerie:[70,14],haunting:[56,20],haunted:[60,16],ghostly:[48,22],mysterious:[54,26],brooding:[62,18],dark:[60,10],ominous:[80,12],menacing:[88,10],dread:[86,8],bleak:[52,12],desolate:[46,14],industrial:[74,22],mechanical:[66,30],grainy:[40,34],raw:[64,40],gritty:[70,30]};
+const CHM={spotify:["calm","peaceful","dreamy","melancholy","hopeful","cinematic"],curators:["calm","peaceful","dreamy","melancholy","nostalgic","hopeful","sleepy"],bandcamp:["hazy","grainy","raw","bleak","desolate","nostalgic"],"r-ambient":["serene","floating","drone","meditative","hazy","still"],"r-postrock":["building","swelling","soaring","epic","cinematic","triumphant"],"r-neo":["melancholy","tender","bittersweet","intimate","wistful"],"r-dark":["dark","ominous","eerie","haunting","menacing","dread"],sync:["cinematic","hopeful","uplifting","epic","sweeping","emotional","building"],film:["haunting","tense","melancholy","mysterious","suspense","cinematic","bleak"],games:["mysterious","eerie","vast","exploration","floating","restless"],youtube:["calm","cozy","rain","sleepy","nostalgic","dreamy"],reels:["vast","sweeping","soaring","uplifting","epic","hopeful","golden"],wellness:["serene","peaceful","calm","meditative","still","gentle","sleepy"],podcasts:["mysterious","intimate","reflective","melancholy","tense"],press:["textured","grainy","desolate","hazy","ethereal","drone"],radio:["serene","floating","ethereal","spacious","dreamy"],visual:["nostalgic","foggy","vast","melancholy","ethereal","cinematic"]};
+const kwList=()=>(S.track.mood||"").toLowerCase().split(/[,;\n]+/).map(w=>w.trim()).filter(Boolean);
+const kwSet=()=>new Set(kwList().flatMap(w=>[w,...w.split(/\s+/)]));
 const KIND={editorial:"Editorial",playlist:"Playlists",community:"Community",sync:"Sync",film:"Film",game:"Games",creators:"Creators",wellness:"Wellness",podcast:"Podcast",press:"Press",radio:"Radio",collab:"Collaboration"};
 const EFF=["","Quick","Moderate","Slow, selective"];
 const STATUS=["Drafted","Sent","Replied","Placed","Passed"];
@@ -280,7 +291,7 @@ const PJ0=()=>[
  {id:"machines",name:"Stoic Machines",themes:"machines, industry, metal, stillness",x:70,y:28},
  {id:"odonata",name:"Odonata",themes:"dragonflies, water, nature, macro, light",x:18,y:72}];
 const sample=()=>({sample:true,projects:PJ0(),reel:{len:30,bpm:"",p:null},
- track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",date:iso(addD(today(),24)),link:"",x:38,y:34,tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
+ track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",date:iso(addD(today(),24)),link:"",x:36,y:51,mood:"foggy, melancholy, hopeful, vast",tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
  rows:[
   {o:"Quiet Focus playlist",c:"curators",d:iso(addD(today(),-9)),s:"Sent"},
   {o:"Short film by a graduating director",c:"film",d:iso(addD(today(),-4)),s:"Replied"},
@@ -296,9 +307,11 @@ const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast("Copy was blocked; select the text instead")}};
 
 // ---------- matching ----------
-const score=c=>{const T=S.track;const ov=T.tags.filter(t=>c.t.includes(t)).length;const tag=T.tags.length?ov/T.tags.length:.5;const dist=Math.hypot(c.x-T.x,c.y-T.y)/100;return Math.round(Math.max(0,.55*tag+.45*(1-Math.min(dist,1)))*100)};
+const score=c=>{const T=S.track;const ov=T.tags.filter(t=>c.t.includes(t)).length;const tag=T.tags.length?ov/T.tags.length:.5;const mood=1-Math.min(Math.hypot(c.x-T.x,c.y-T.y)/100,1);
+ const K=kwSet();if(!K.size)return Math.round(Math.max(0,.55*tag+.45*mood)*100);
+ const hit=(CHM[c.id]||[]).filter(w=>K.has(w)).length;return Math.round(Math.max(0,.45*tag+.35*mood+.2*Math.min(hit/2,1))*100)};
 const ranked=()=>CH.map(c=>({...c,s:score(c)})).sort((a,b)=>b.s-a.s);
-const moodWords=()=>{const {x,y}=S.track;const a=x<35?"slow-breathing, still":x<65?"patient, slowly building":"tense, swelling";const b=y<35?"nocturnal":y<65?"dusky, half-lit":"luminous, open";return `${a} and ${b}`};
+const moodWords=()=>{const k=kwList();if(k.length)return k.length>1?k.slice(0,-1).join(", ")+" and "+k[k.length-1]:k[0];const {x,y}=S.track;const a=x<35?"slow-breathing, still":x<65?"patient, slowly building":"tense, swelling";const b=y<35?"nocturnal":y<65?"dusky, half-lit":"luminous, open";return `${a} and ${b}`};
 
 // ---------- map ----------
 const svg=$("mapSvg"),fig=$("map");
@@ -315,11 +328,16 @@ const drawMap=()=>{
  s+=top.map(c=>`<line x1="${tx}" y1="${ty}" x2="${X(c.x)}" y2="${Y(c.y)}" style="stroke:var(--acc)" stroke-opacity=".55"/>`).join("");
  s+=R.map(c=>{const isTop=top.includes(c);return `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${isTop?5:3}" style="fill:var(--${isTop?"ink":"mist"})" fill-opacity="${isTop?1:.7}"><title>${esc(c.n)}: ${c.s}% fit</title></circle>`}).join("");
  const short=W<520;
- const lab=top.map(c=>{const cx=X(c.x);return {c,cx,right:cx<W*.62,ly:Y(c.y)+4}});
- for(const side of [true,false]){const g=lab.filter(l=>l.right===side).sort((a,b)=>a.ly-b.ly);for(let i=1;i<g.length;i++)if(g[i].ly-g[i-1].ly<17)g[i].ly=g[i-1].ly+17}
- s+=lab.map(({c,cx,right,ly})=>{const nm=short?c.n.split(" ").slice(0,2).join(" "):c.n;return `<text class="lb" x="${cx+(right?10:-10)}" y="${ly}" text-anchor="${right?"start":"end"}">${esc(nm)}</text>`}).join("");
+ // the track title is placed first (below its mark, or above near the bottom edge);
+ // audience labels then sit beside their dots and step down past anything they would overlap, with a leader line if moved
+ const title=T.title||"Your track",tw=title.length*7.4,tty=ty<H-P.b-30?ty+30:ty-18,ttx=Math.max(P.l+tw/2,Math.min(W-P.r-tw/2,tx));
+ const placed=[{x0:ttx-tw/2,x1:ttx+tw/2,ly:tty},{x0:tx-16,x1:tx+16,ly:ty+4}];
+ const lab=top.map(c=>{const cx=X(c.x),cy=Y(c.y),right=cx<W*.62,nm=short?c.n.split(" ").slice(0,2).join(" "):c.n,w=nm.length*7;return {nm,cx,cy,right,ly:cy+4,x0:right?cx+10:cx-10-w,x1:right?cx+10+w:cx-10}});
+ for(const l of [...lab].sort((a,b)=>a.ly-b.ly)){let n=0;while(n++<12&&placed.some(o=>Math.abs(o.ly-l.ly)<16&&l.x0<o.x1+6&&l.x1>o.x0-6))l.ly+=16;placed.push(l)}
+ s+=lab.filter(l=>l.ly-l.cy>10).map(l=>`<line x1="${l.cx}" y1="${l.cy}" x2="${l.right?l.x0-3:l.x1+3}" y2="${l.ly-4}" style="stroke:var(--ink)" stroke-opacity=".4"/>`).join("");
+ s+=lab.map(l=>`<text class="lb" x="${l.right?l.x0:l.x1}" y="${l.ly}" text-anchor="${l.right?"start":"end"}">${esc(l.nm)}</text>`).join("");
  s+=`<circle class="pulse" cx="${tx}" cy="${ty}" r="9" fill="none" style="stroke:var(--acc)" stroke-width="1.5"/><circle id="dot" cx="${tx}" cy="${ty}" r="9" style="fill:var(--acc);cursor:grab"/>`;
- s+=`<text class="tt" x="${Math.max(P.l+60,Math.min(W-P.r-60,tx))}" y="${ty<H-60?ty+30:ty-18}" text-anchor="middle">${esc(T.title||"Your track")}</text>`;
+ s+=`<text class="tt" x="${ttx}" y="${tty}" text-anchor="middle">${esc(title)}</text>`;
  svg.innerHTML=s;
 };
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(fig);
@@ -407,12 +425,22 @@ $("plan").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.done[
 
 // ---------- sheet ----------
 $("tags").innerHTML=TAGS.map(t=>`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
-const F={title:"f-title",artist:"f-artist",len:"f-len",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story"};
+const F={title:"f-title",artist:"f-artist",len:"f-len",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story",mood:"f-mood"};
 const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value);$("sampleNote").hidden=!S.sample};
+// ---------- mood keywords ----------
+const placeFromKw=()=>{const k=kwList();if(!k.length){$("moodNote").textContent="Type a few words first, separated by commas.";return}
+ const known=k.filter(w=>LEX[w]||w.split(/\s+/).some(p=>LEX[p])),pts=known.map(w=>LEX[w]||LEX[w.split(/\s+/).find(p=>LEX[p])]),unk=k.filter(w=>!known.includes(w));
+ if(pts.length){S.track.x=Math.round(pts.reduce((a,p)=>a+p[0],0)/pts.length);S.track.y=Math.round(pts.reduce((a,p)=>a+p[1],0)/pts.length);$("f-x").value=S.track.x;$("f-y").value=S.track.y}
+ const top=ranked()[0];
+ $("moodNote").innerHTML=(pts.length?`Placed at <b>${mw(S.track.x,S.track.y)}</b> from ${pts.length} of ${k.length} word${k.length>1?"s":""}. `:"None of these words are on the map yet, so the sliders stay put. ")+(unk.length?`Not on the map: ${unk.map(esc).join(", ")}; still used for matching and pitches. `:"")+`Best fit now: ${esc(top.n)} (${top.s}%).`;
+ S.sample=false;$("sampleNote").hidden=true;refresh()};
+$("moodGo").addEventListener("click",placeFromKw);
+$("f-mood").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();placeFromKw()}});
+
 // ---------- photo reels ----------
 const mw=(x,y)=>`${x<35?"still":x<65?"slowly building":"tense"}, ${y<35?"nocturnal":y<65?"half-lit":"luminous"}`;
 const words=t=>new Set(String(t||"").toLowerCase().match(/[a-z]+/g)||[]);
-const pjScore=p=>{const T=S.track,mood=1-Math.min(Math.hypot(p.x-T.x,p.y-T.y)/100,1);const tw=words([T.title,T.story,T.inst,T.tags.join(" ")].join(" "));const hit=[...words(p.themes)].filter(w=>w.length>3&&tw.has(w)).length;return Math.round((.8*mood+.2*Math.min(hit/2,1))*100)};
+const pjScore=p=>{const T=S.track,mood=1-Math.min(Math.hypot(p.x-T.x,p.y-T.y)/100,1);const tw=words([T.title,T.story,T.inst,T.mood,T.tags.join(" ")].join(" "));const hit=[...words(p.themes)].filter(w=>w.length>3&&tw.has(w)).length;return Math.round((.8*mood+.2*Math.min(hit/2,1))*100)};
 const pjRanked=()=>S.projects.map(p=>({...p,s:pjScore(p)})).sort((a,b)=>b.s-a.s);
 const mmss=v=>{const t=Math.round(v);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 const ROLE={Open:"Your widest, quietest frame. Let the first notes breathe.",Detail:"A close texture: hands, surfaces, water, grain.",Wide:"A place, or a figure small in the frame.",Peak:"The project's strongest image. Land it on the biggest swell.",Resolve:"An image with empty space. Fade out with the music."};
@@ -441,7 +469,7 @@ const renderReels=()=>{
  const cur=plan.shots[shotSel];
  $("phone").innerHTML=`<div class="pt">${esc(P.name)}</div><div><b>${cur.role}</b><p>${ROLE[cur.role]}</p><p class="tm">${mmss(cur.start)} to ${mmss(cur.start+cur.dur)}</p></div><div class="mu">Music: ${esc(T.artist||"Artist")}, ${esc(T.title||"Track")}</div>`;
  const tags=[...T.tags.map(t=>t.replace(/[^a-z]/g,"")),...[...words(P.themes)].filter(w=>w.length>3).slice(0,3),"photography","cinematicphotography","photoseries"];
- const m=mw(T.x,T.y);
+ const m=kwList().length?moodWords():mw(T.x,T.y);
  $("capOut").textContent=`${P.name}, set to "${T.title||"my new track"}". ${m.charAt(0).toUpperCase()+m.slice(1)}.${T.story?"\n\n"+T.story:""}\n\nPhotographs: ${P.name}\nMusic: ${T.artist||""}${T.artist?", ":""}${T.title||""}${T.link?"\n"+T.link:""}\n\n${[...new Set(tags)].map(t=>"#"+t).join(" ")}`;
  const to=ranked().filter(c=>["creators","collab","community"].includes(c.k)).slice(0,3).map(c=>c.n);
  $("sendTo").textContent=`Export at 1080 × 1920. Besides your own feed, the reel doubles as a pitch for: ${to.join(", ")}.`;
@@ -468,7 +496,7 @@ $("a-date").value=iso(today());
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
 $("reset").addEventListener("click",e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear";setTimeout(()=>{armed=false;e.target.textContent="Start fresh"},3000);return}
- S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:""},rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
+ S={track:{title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""},rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;e.target.textContent="Start fresh";fillSheet();refresh();renderRows()});
 
 // ---------- routing ----------
 const VIEWS=["match","pitch","reels","campaign","plan"];
