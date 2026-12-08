@@ -69,6 +69,7 @@ button:hover{background:var(--soft)}
 button.pri{background:var(--ink);color:var(--bg);font-weight:600}
 button.pri:hover{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.addtag{display:flex;gap:8px;margin:6px 0 4px}.addtag input{flex:1;min-width:0}.addtag button{min-height:40px;padding:6px 14px}
 .chip{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;font-size:15px;color:var(--ink);cursor:pointer}
 .chip input{width:16px;height:16px;min-height:16px;margin:0;flex:none;accent-color:var(--acc)}
 .tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
@@ -225,6 +226,7 @@ button.danger:hover{background:var(--warn);opacity:.88}
     <label for="f-y">Dark to luminous</label>
     <input id="f-y" type="range" min="0" max="100"><div class="rng"><span>Nocturnal</span><span>Dusk</span><span>Luminous</span></div>
     <label id="tagLbl">Sound</label><div class="chips" id="tags" role="group" aria-labelledby="tagLbl"></div>
+    <div class="addtag"><input id="newTag" type="text" maxlength="30" placeholder="Add your own sound, e.g. gamelan" aria-label="Add a sound option" autocomplete="off"><button type="button" id="addTag">Add</button></div>
     <label for="f-inst">Instruments and textures</label><input id="f-inst">
     <label for="f-fans">For fans of</label><input id="f-fans">
     <div class="tools" style="margin-top:8px"><button type="button" id="fofGo">Suggest artists</button></div>
@@ -354,7 +356,7 @@ button.danger:hover{background:var(--warn);opacity:.88}
 <script src="lib/import.js"></script>
 <script>
 {
-const TAGS=["ambient","cinematic","neoclassical","post-rock","drone","dark ambient","piano","orchestral","electronic","lo-fi"];
+const TAGS=["ambient","cinematic","neoclassical","post-rock","drone","dark ambient","piano","orchestral","electronic","lo-fi","world","folk","acoustic","classical","jazz","experimental","minimalist","soundtrack","new age","downtempo","indie","singer-songwriter"];
 // x: calm(0)→tense(100), y: dark(0)→luminous(100)
 const CH=[
  {id:"spotify",n:"Spotify editorial pitch",k:"editorial",x:50,y:50,t:["ambient","cinematic","neoclassical","piano","electronic","lo-fi"],e:1,u:"https://artists.spotify.com",h:"Pitch the unreleased track inside Spotify for Artists at least 7 days before release (3 weeks is safer). Name the mood, instruments and the moment it soundtracks."},
@@ -411,7 +413,7 @@ const sample=()=>({sample:true,projects:PJ0(),reel:{len:30,bpm:"",p:null},
 let S;
 try{S=JSON.parse(localStorage.getItem("atmos")||"null")}catch(e){S=null}
 if(!S||!S.track)S=sample();
-if(!S.projects)S.projects=PJ0();if(!S.reel)S.reel={len:30,bpm:"",p:null};
+if(!Array.isArray(S.ctags))S.ctags=[];if(!S.projects)S.projects=PJ0();if(!S.reel)S.reel={len:30,bpm:"",p:null};
 const rid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let lastH="",applying=false,syncSoon=null;
 const save=()=>{for(const r of S.rows)if(!r.id){r.id=rid();r.u=Date.now()}
@@ -540,9 +542,20 @@ const renderPlan=()=>{
 $("plan").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.done[k]=e.target.checked;save();renderPlan()}});
 
 // ---------- sheet ----------
-$("tags").innerHTML=TAGS.map(t=>`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
+const cleanTag=x=>String(x).toLowerCase().replace(/\s+/g," ").trim().slice(0,30);
+const allTags=()=>[...new Set([...TAGS,...S.ctags,...S.track.tags])];
+const renderTags=()=>{$("tags").innerHTML=allTags().map(t=>`<label class="chip"><input type="checkbox" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("");for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value)};
+// a tag from an import or sync that is not in the list yet is kept as a custom option rather than dropped
+const adoptTags=a=>{for(const x of a)if(x&&!TAGS.includes(x)&&!S.ctags.includes(x))S.ctags.push(x)};
+renderTags();
+const addTag=()=>{const i=$("newTag"),t=cleanTag(i.value);if(!t)return;
+ if(!allTags().includes(t))S.ctags.push(t);
+ if(!S.track.tags.includes(t))S.track.tags.push(t);
+ i.value="";S.sample=false;$("sampleNote").hidden=true;renderTags();save();refresh()};
+$("addTag").addEventListener("click",addTag);
+$("newTag").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addTag()}});
 const F={title:"f-title",artist:"f-artist",len:"f-len",bpm:"f-bpm",key:"f-key",lufs:"f-lufs",peak:"f-peak",lra:"f-lra",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story",mood:"f-mood"};
-const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value);$("sampleNote").hidden=!S.sample};
+const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";renderTags();$("sampleNote").hidden=!S.sample};
 // ---------- mood keywords ----------
 const placeFromKw=()=>{const k=kwList();if(!k.length){$("moodNote").textContent="Type a few words first, separated by commas.";return}
  const known=k.filter(w=>LEX[w]||w.split(/\s+/).some(p=>LEX[p])),pts=known.map(w=>LEX[w]||LEX[w.split(/\s+/).find(p=>LEX[p])]),unk=k.filter(w=>!known.includes(w));
@@ -579,7 +592,7 @@ $("impRead").addEventListener("click",()=>{const t=$("impPaste").value;if(!t.tri
 $("impOut").addEventListener("click",e=>{const i=e.target.dataset.use;if(i==null)return;const t=S.lib.tracks[i];
  // another title is another track: start it clean (keeping the artist) so nothing from the old one carries over
  const other=t.title&&t.title.trim().toLowerCase()!==(S.track.title||"").trim().toLowerCase(),T=other?{...blank(),artist:S.track.artist}:{...S.track};
- for(const k in t){if(k==="tags"){const g=t.tags.split(", ").filter(x=>TAGS.includes(x));if(g.length)T.tags=g}else T[k]=t[k]}
+ for(const k in t){if(k==="tags"){const g=t.tags.split(",").map(cleanTag).filter(Boolean);if(g.length){adoptTags(g);T.tags=g}}else T[k]=t[k]}
  // a new track starts with a fresh reel tempo, so the imported BPM drives the cuts
  if(t.bpm)S.reel.bpm="";
  S.track=T;S.sample=false;fillSheet();if(t.mood)placeFromKw();else refresh();
@@ -634,6 +647,7 @@ $("copyCap").addEventListener("click",()=>copy($("capOut").textContent,"Caption 
 
 const refresh=()=>{renderLoud();drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();renderReels();save()};
 document.querySelector(".sheet").addEventListener("input",e=>{
+ if(e.target.id==="newTag")return;
  const k=Object.keys(F).find(k=>F[k]===e.target.id);
  if(k)S.track[k]=(k==="x"||k==="y")?+e.target.value:e.target.value;
  if(e.target.closest("#tags"))S.track.tags=[...$("tags").querySelectorAll("input:checked")].map(c=>c.value);
@@ -680,7 +694,7 @@ document.querySelector(".modes").addEventListener("click",e=>{const m=e.target.c
 
 // ---------- "for fans of" suggestions ----------
 // well-known reference artists per sound tag (offline), plus a live similar-artists lookup on Deezer
-const TAG_ARTISTS={ambient:["Brian Eno","Stars of the Lid","Harold Budd","Hiroshi Yoshimura","Loscil"],cinematic:["Jóhann Jóhannsson","Hildur Guðnadóttir","Ben Lukas Boysen","Dustin O'Halloran","Clint Mansell"],neoclassical:["Ólafur Arnalds","Nils Frahm","Max Richter","Hania Rani"],"post-rock":["Explosions in the Sky","Sigur Rós","Hammock","Mogwai","This Will Destroy You"],drone:["William Basinski","Tim Hecker","Sarah Davachi","Éliane Radigue"],"dark ambient":["Lustmord","Atrium Carceri","Kammarheit"],piano:["Nils Frahm","Hania Rani","Joep Beving","Library Tapes"],orchestral:["Max Richter","A Winged Victory for the Sullen","Jóhann Jóhannsson","Ólafur Arnalds"],electronic:["Jon Hopkins","Rival Consoles","Kiasmos","Bonobo"],"lo-fi":["Nujabes","Jinsang","Idealism","Kupla"]};
+const TAG_ARTISTS={world:["Ali Farka Touré","Tinariwen","Anoushka Shankar","Gurrumul","Lisa Gerrard"],folk:["Nick Drake","Fleet Foxes","Iron & Wine","Sufjan Stevens","Bon Iver"],acoustic:["José González","Nick Drake","Iron & Wine","Ben Howard"],classical:["Arvo Pärt","Erik Satie","Claude Debussy","Henryk Górecki"],jazz:["Bill Evans","Keith Jarrett","Jan Garbarek","Tigran Hamasyan"],ambient:["Brian Eno","Stars of the Lid","Harold Budd","Hiroshi Yoshimura","Loscil"],cinematic:["Jóhann Jóhannsson","Hildur Guðnadóttir","Ben Lukas Boysen","Dustin O'Halloran","Clint Mansell"],neoclassical:["Ólafur Arnalds","Nils Frahm","Max Richter","Hania Rani"],"post-rock":["Explosions in the Sky","Sigur Rós","Hammock","Mogwai","This Will Destroy You"],drone:["William Basinski","Tim Hecker","Sarah Davachi","Éliane Radigue"],"dark ambient":["Lustmord","Atrium Carceri","Kammarheit"],piano:["Nils Frahm","Hania Rani","Joep Beving","Library Tapes"],orchestral:["Max Richter","A Winged Victory for the Sullen","Jóhann Jóhannsson","Ólafur Arnalds"],electronic:["Jon Hopkins","Rival Consoles","Kiasmos","Bonobo"],"lo-fi":["Nujabes","Jinsang","Idealism","Kupla"]};
 const fansList=()=>($("f-fans").value||"").split(",").map(x=>x.trim()).filter(Boolean);
 const norm=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
 const toggleFan=name=>{let L=fansList();const i=L.findIndex(x=>norm(x)===norm(name));if(i>=0)L.splice(i,1);else L.push(name);
@@ -742,7 +756,7 @@ const idOf=n=>(CH.find(c=>c.n===n)||{}).id||n;
 const followUp=r=>{const d=parse(r.d);return d&&r.s==="Sent"?iso(addD(d,7)):""};
 const planRows=()=>{const r=parse(S.track.date);return r?STEPS.map(([o,b],i)=>{const k=`${S.track.date}:${i}`;return {date:iso(addD(r,o)),step:b,done:!!S.done[k],key:k}}):[]};
 const SEC={
- track:[()=>S.track,v=>{const t={...S.track};for(const k in v){if(k==="x"||k==="y"){const n=parseFloat(v[k]);if(!isNaN(n))t[k]=Math.max(0,Math.min(100,Math.round(n)))}else if(k==="tags")t.tags=String(v.tags).split(",").map(x=>x.trim().toLowerCase()).filter(x=>TAGS.includes(x));else t[k]=String(v[k])}S.track=t}],
+ track:[()=>S.track,v=>{const t={...S.track};for(const k in v){if(k==="x"||k==="y"){const n=parseFloat(v[k]);if(!isNaN(n))t[k]=Math.max(0,Math.min(100,Math.round(n)))}else if(k==="tags")t.tags=String(v.tags).split(",").map(cleanTag).filter(Boolean);else t[k]=String(v[k])}adoptTags(t.tags);S.track=t}],
  projects:[()=>S.projects,v=>{S.projects=v.map(p=>({id:p.id||rid(),name:String(p.name),themes:String(p.themes||""),x:Math.max(0,Math.min(100,parseFloat(p.x)||50)),y:Math.max(0,Math.min(100,parseFloat(p.y)||50))}))}],
  plan:[()=>S.done,v=>{Object.assign(S.done,v)}]};
 const rowKey=r=>JSON.stringify([r.id,r.o,r.c,r.d,r.s]);
