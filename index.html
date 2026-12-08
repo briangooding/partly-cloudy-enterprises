@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atmos Outreach</title>
 <meta name="claude:search" content="A music promotion planner for cinematic, ambient and atmospheric tracks. Describe a track's mood with keywords, sliders and tags, see it plotted on a foggy mood map beside the audiences and outlets that fit it, then generate tailored pitches, track submissions and follow-ups, and build a release timeline. Data can be linked to a Google Sheet that stays in sync, and similar artists can be suggested for the for-fans-of line. A photo reels tab pairs the track with photo projects and plans a 9:16 reel with a cut timeline, shot list and caption. Minimal record-sleeve styling opening in light mode, with a dark mode. Similar to a music PR campaign tracker or playlist pitching tool.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%223 7 34 32%22%3E%3Cstyle%3E.s%7Bfill:%232236c4%7D.i%7Bstroke:%23141414%7D.b%7Bstroke:%23fff%7D%40media %28prefers-color-scheme:dark%29%7B.s%7Bfill:%238e9aff%7D.i%7Bstroke:%23ecebe7%7D.b%7Bstroke:%230e0e0d%7D%7D%3C/style%3E%3CclipPath id=%22k%22%3E%3Crect width=%2240%22 height=%2225.5%22/%3E%3C/clipPath%3E%3Ccircle class=%22s%22 cx=%2220%22 cy=%2221%22 r=%2212%22 clip-path=%22url%28%23k%29%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22%3E%3Cpath class=%22i%22 d=%22M5 25.5H35M9 31H17M21 31H31M14 36.5H26%22 stroke-width=%223%22/%3E%3Cpath class=%22b%22 d=%22M11 15.5H18M22 20.5H32%22 stroke-width=%222.4%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%223 2.5 34 37%22%3E%3Cstyle%3Eg circle%7Bmix-blend-mode:multiply%7D.a%7Bfill:%239cc8f2%7D.b%7Bfill:%23ffc56b%7D.c%7Bfill:%23c45a8e%7D.i%7Bstroke:%23141414%7D.j%7Bfill:%23141414%7D%40media %28prefers-color-scheme:dark%29%7Bg circle%7Bmix-blend-mode:screen%7D.a%7Bfill:%232b5ea8%7D.b%7Bfill:%23b0702a%7D.c%7Bfill:%238a2a66%7D.i%7Bstroke:%23ecebe7%7D.j%7Bfill:%23ecebe7%7D%7D%3C/style%3E%3Cg%3E%3Ccircle class=%22a%22 cx=%2215%22 cy=%2215%22 r=%2211%22/%3E%3Ccircle class=%22b%22 cx=%2226%22 cy=%2217%22 r=%2210%22/%3E%3Ccircle class=%22c%22 cx=%2220%22 cy=%2227%22 r=%2210.5%22/%3E%3C/g%3E%3Cpath class=%22i%22 d=%22M20.6 24.6C17.6 24.4 16.6 21 19.4 19.8C23.6 18.2 27.2 22.4 25.2 26.8C23.2 30.8 15.6 31.2 13.2 27C10.6 22 15 17.4 19 14.2C22.6 11.2 25.2 8.4 24.2 5.2C23.4 2.6 20 3 19.6 6.2L21.6 33.8C22 37 18.6 38.6 16.6 36.4%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle class=%22j%22 cx=%2217.6%22 cy=%2235.2%22 r=%221.8%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@
    COLOUR paper white or ink black, graphite greys, ultramarine accent for the track and best fits, red only for overdue
    TYPE Hanken Grotesk throughout, light numerals, semibold titles
    LAYOUT laptop: track sheet column left of a hairline, map and tabs right; phone: title, map, tabs, then track sheet */
-:root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--mLC:light-dark(#d7ecff,#1d3550);--mLT:light-dark(#ffd28a,#5e3b14);--mNC:light-dark(#173b63,#06111f);--mNT:light-dark(#5a1740,#24061c);--spot:light-dark(#ffffff,#c9d0ff);--fogB:light-dark(#c9c9c4,#060606)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--mLC:light-dark(#d7ecff,#1d3550);--mLT:light-dark(#ffd28a,#5e3b14);--mNC:light-dark(#173b63,#06111f);--mNT:light-dark(#5a1740,#24061c);--spot:light-dark(#ffffff,#c9d0ff);--d1:light-dark(#9cc8f2,#2b5ea8);--d2:light-dark(#ffc56b,#b0702a);--d3:light-dark(#c45a8e,#8a2a66);--fogB:light-dark(#c9c9c4,#060606)}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -29,7 +29,9 @@ a{color:var(--acc);text-underline-offset:3px}
 .page{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"brand tag tools modes";align-items:center;gap:10px 20px;padding:14px 0;border-bottom:1px solid var(--ink)}
 .brand{grid-area:brand;display:flex;align-items:center;gap:10px}
-.mark{width:40px;height:38px;flex:none}
+.mark{width:38px;height:41px;flex:none;isolation:isolate}
+.mark .discs circle{mix-blend-mode:multiply}
+:root[data-mode=dark] .mark .discs circle{mix-blend-mode:screen}
 .tag{grid-area:tag;margin:0;padding-left:20px;border-left:1px solid var(--line);color:var(--mist);font-size:14px;line-height:1.4;max-width:44ch}
 .top .tools{grid-area:tools}
 .top .tools button{min-height:40px;padding:6px 12px;font-size:14px}
@@ -38,7 +40,7 @@ a{color:var(--acc);text-underline-offset:3px}
 @media(max-width:1000px){.tag{display:none}.top{grid-template-areas:"brand tag tools modes"}}
 .more{display:none}
 @media(max-width:600px){.top{position:relative;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand modes more";gap:4px;padding:8px 0}
-.modes{padding-left:0;border-left:0}.mark{width:34px;height:32px}h1{font-size:21px}
+.modes{padding-left:0;border-left:0}.mark{width:33px;height:36px}h1{font-size:21px}
 .more{display:grid;place-items:center;grid-area:more;width:44px;height:44px;padding:0;border-color:transparent}
 .more svg{width:20px;height:20px;fill:currentColor}
 .top .tools{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:20;flex-direction:column;align-items:stretch;background:var(--bg);border:1px solid var(--ink);padding:8px;min-width:200px}
@@ -174,7 +176,7 @@ button.danger:hover{background:var(--warn);opacity:.88}
 <body>
 <div class="page">
 <header class="top">
-  <div class="brand"><svg class="mark" viewBox="3 7 34 32" aria-hidden="true"><defs><clipPath id="sky"><rect x="0" y="0" width="40" height="25.5"/></clipPath></defs><circle cx="20" cy="21" r="12" clip-path="url(#sky)" style="fill:var(--acc)"/><g fill="none" stroke-linecap="round"><path d="M5 25.5H35M9 31H17M21 31H31M14 36.5H26" stroke-width="2.6" style="stroke:var(--ink)"/><path d="M11 15.5H18M22 20.5H32" stroke-width="2.2" style="stroke:var(--bg)"/></g></svg><h1><b>Atmos</b> <span>Outreach</span></h1></div>
+  <div class="brand"><svg class="mark" viewBox="3 2.5 34 37" aria-hidden="true"><g class="discs"><circle cx="15" cy="15" r="11" style="fill:var(--d1)"/><circle cx="26" cy="17" r="10" style="fill:var(--d2)"/><circle cx="20" cy="27" r="10.5" style="fill:var(--d3)"/></g><path d="M20.6 24.6C17.6 24.4 16.6 21 19.4 19.8C23.6 18.2 27.2 22.4 25.2 26.8C23.2 30.8 15.6 31.2 13.2 27C10.6 22 15 17.4 19 14.2C22.6 11.2 25.2 8.4 24.2 5.2C23.4 2.6 20 3 19.6 6.2L21.6 33.8C22 37 18.6 38.6 16.6 36.4" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ink)"/><circle cx="17.6" cy="35.2" r="1.45" style="fill:var(--ink)"/></svg><h1><b>Atmos</b> <span>Outreach</span></h1></div>
   <p class="tag">Place your track on the mood map, find its listeners, and pitch them well.</p>
   <button type="button" class="more" id="more" aria-expanded="false" aria-controls="acts" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <div class="tools" id="acts">
