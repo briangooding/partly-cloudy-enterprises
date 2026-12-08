@@ -18,6 +18,7 @@
 :root{color-scheme:light;--bg:light-dark(#ffffff,#0e0e0d);--soft:light-dark(#f4f4f2,#171716);--ink:light-dark(#141414,#ecebe7);--mist:light-dark(#646462,#9c9b96);--line:light-dark(#dcdcd8,#2d2d2b);--acc:light-dark(#2236c4,#8e9aff);--on-acc:light-dark(#ffffff,#0e0e0d);--warn:light-dark(#b3261e,#ff8a80);--fogT:light-dark(#fbfbf9,#2e2e2c);--mLC:light-dark(#d7ecff,#1d3550);--mLT:light-dark(#ffd28a,#5e3b14);--mNC:light-dark(#173b63,#06111f);--mNT:light-dark(#5a1740,#24061c);--spot:light-dark(#ffffff,#c9d0ff);--fogB:light-dark(#c9c9c4,#060606)}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}
 h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0}
@@ -116,6 +117,13 @@ td button{min-height:36px;padding:4px 12px;border-color:var(--line)}
 .sync .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
 .sync.on .dot{background:var(--acc)}.sync.err .dot{background:var(--warn)}
 .sync span{flex:1 1 220px}
+.callout{border-left:3px solid var(--acc);background:var(--soft);padding:12px 16px;margin:0 0 18px}
+.callout b{font-weight:600}
+.qrw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;padding:18px 0 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.qrw h3{margin:0 0 6px;font-size:17px}.qrw p{margin:0 0 10px}
+#qr{background:#fff;padding:10px;width:200px;line-height:0}
+#qr svg{width:100%;height:auto}
+@media(max-width:600px){.qrw{grid-template-columns:minmax(0,1fr)}#qr{width:min(200px,100%)}}
 .steps{margin:0;padding-left:22px}.steps li{padding:6px 0 10px}.steps li::marker{font-weight:600}
 pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px}
 .tl b{font-weight:600}.tl p{margin:2px 0 0;color:var(--mist);font-size:15px}
@@ -250,6 +258,16 @@ button.danger:hover{background:var(--warn);opacity:.88}
       <h2>Google Sheet</h2>
       <p>Link a Google Sheet you own and it stays in step with the app. Changes here reach the sheet a few seconds later. Edits in the sheet, such as a new status or a new submission row, come back when you open the app, return to it, or once a minute.</p>
       <div class="sync" id="syncBar"><i class="dot"></i><span id="syncState">Not linked yet.</span><button type="button" id="syncNow">Sync now</button><button type="button" id="unlink">Unlink</button></div>
+      <div class="qrw" id="phoneLink" hidden>
+        <div id="qr" role="img" aria-label="QR code that links a phone to this sheet"></div>
+        <div>
+          <h3>Use this sheet on your phone</h3>
+          <p>Point your phone's camera at the code and open the link. The app opens already linked to this sheet and loads your data. No setup is needed on the phone.</p>
+          <div class="tools"><button type="button" id="copyPhone">Copy phone link</button></div>
+          <p class="note" style="margin-top:10px">The code and link contain your sheet's key, so send the link only to yourself (for example to your own email or notes).</p>
+        </div>
+      </div>
+      <p class="callout" id="mobileNote" hidden><b>Linking starts on a computer.</b> Google's Apps Script editor, needed for steps 2 and 3, doesn't work on phones. Do the steps once on a computer, then open this tab there: it shows a code to scan with this phone's camera, and your phone links to the same sheet with no setup.</p>
       <div id="setup">
         <ol class="steps">
           <li>Make a new sheet at <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and give it a name.</li>
@@ -643,7 +661,17 @@ if(!SY.secret){const a=new Uint8Array(16);crypto.getRandomValues(a);SY.secret=[.
 const saveSY=()=>{try{localStorage.setItem("atmos-sync",JSON.stringify(SY))}catch(e){}};saveSY();
 const gsCode=()=>GS_SRC.replace("__SECRET__",SY.secret);
 $("gsCode").textContent=gsCode();
-const setState=(t,cls)=>{$("syncState").textContent=t;$("syncBar").className="sync"+(cls?" "+cls:"");$("syncNow").hidden=$("unlink").hidden=!SY.url;$("setup").hidden=!!SY.url&&cls!=="err"};
+const setState=(t,cls)=>{$("syncState").textContent=t;$("syncBar").className="sync"+(cls?" "+cls:"");$("syncNow").hidden=$("unlink").hidden=!SY.url;$("setup").hidden=!!SY.url&&cls!=="err";
+ $("mobileNote").hidden=!!SY.url||!matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+ const show=!!SY.url&&cls!=="err";$("phoneLink").hidden=!show;if(show)drawQR()};
+const phoneLink=()=>{const pay=btoa(JSON.stringify({u:SY.url,k:SY.secret})).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return location.href.split("#")[0]+"#connect="+pay};
+let qrLib=null,qrFor="";
+const drawQR=()=>{const link=phoneLink();if(qrFor===link)return;
+ qrLib=qrLib||new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="vendor/qrcode.js";sc.onload=()=>res(window.qrcode);sc.onerror=rej;document.head.appendChild(sc)});
+ qrLib.then(Q=>{const q=Q(0,"M");q.addData(link);q.make();const n=q.getModuleCount();let d="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
+  $("qr").innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`;qrFor=link})
+ .catch(()=>{$("qr").hidden=true})};
 const nameOf=id=>(CH.find(c=>c.id===id)||{}).n||id;
 const idOf=n=>(CH.find(c=>c.n===n)||{}).id||n;
 const followUp=r=>{const d=parse(r.d);return d&&r.s==="Sent"?iso(addD(d,7)):""};
@@ -661,6 +689,8 @@ const sync=async(manual)=>{
   const g=await fetch(SY.url+"?key="+encodeURIComponent(SY.secret)+"&t="+Date.now());const R=await g.json();
   if(R.error)throw new Error(R.error==="bad key"?"the script in the sheet has a different key. Copy the script again, paste it over the old one and deploy a new version.":R.error);
   let push=false;const first=!SY.at;applying=true;
+  // a device still holding only the sample data adopts the sheet as it is, so sample rows never reach a real sheet
+  if(first&&S.sample&&(R.rows.length||Object.keys(R.track).length)){S.rows=[];S.sample=false;$("sampleNote").hidden=true}
   for(const k in SEC){const [get,set]=SEC[k],local=JSON.stringify(get())!==SY.h[k],remote=(R.u[k]||0)>SY.at;
    const empty=k==="track"?!Object.keys(R.track).length:k==="projects"?!R.projects.length:!Object.keys(R.plan).length;
    if(remote&&!empty&&(first||!local||R.u[k]>(S.edit||0)))set(k==="track"?R.track:k==="projects"?R.projects:R.plan);
@@ -682,6 +712,7 @@ const sync=async(manual)=>{
   if(manual)toast("In sync with your sheet");
  }catch(e){applying=false;setState("Couldn't sync: "+(e.message==="Failed to fetch"?"the sheet didn't answer. Check the Web app URL, and that access is set to Anyone.":e.message),"err")}
  finally{busy=false}};
+$("copyPhone").addEventListener("click",()=>copy(phoneLink(),"Phone link copied. Send it only to yourself"));
 $("copyGs").addEventListener("click",()=>copy(gsCode(),"Script copied"));
 $("linkGs").addEventListener("click",async()=>{const u=$("gsUrl").value.trim();
  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){setState("That doesn't look like a Web app URL. It starts with https://script.google.com/ and ends in /exec.","err");$("setup").hidden=false;return}
@@ -691,9 +722,13 @@ $("unlink").addEventListener("click",()=>{SY.url="";SY.at=0;SY.ids=[];SY.h={};sa
 window.addEventListener("focus",()=>{if(SY.url)sync()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SY.url)sync()});
 const pollT=setInterval(()=>{if(SY.url&&document.visibilityState==="visible")sync()},60000);
-setState(SY.url?"Linked. Checking for changes…":"Not linked yet.",SY.url?"on":"");
-
+{const m=location.hash.match(/^#connect=([A-Za-z0-9_-]+)$/);
+ if(m){let ok=false;try{const o=JSON.parse(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")));
+   if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(o.u)&&/^[0-9a-f]{32}$/.test(o.k)){SY.url=o.u;SY.secret=o.k;SY.at=0;SY.ids=[];SY.h={};SY.gone={};saveSY();$("gsCode").textContent=gsCode();ok=true}}catch(e){}
+  history.replaceState(null,"",location.pathname+location.search+"#sheet");
+  setTimeout(()=>toast(ok?"Linking to your Google Sheet…":"That phone link isn't valid. Copy it again from the computer."),300)}}
 fillSheet();renderPjEdit();route();refresh();renderRows();
+setState(SY.url?"Linked. Checking for changes…":"Not linked yet.",SY.url?"on":"");
 if(SY.url)sync();
 }
 </script>

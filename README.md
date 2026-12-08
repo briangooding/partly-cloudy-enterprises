@@ -24,6 +24,8 @@ The **Google Sheet** tab links the app to a Google Sheet you own, and both stay 
 
 How it works: a small Apps Script ([`sync/Code.gs`](sync/Code.gs)) runs inside your sheet as a web app under your own Google account. The app gives you a copy with a private key that it generated, which only your browser stores. Campaign rows are merged one at a time (the newest edit wins, and a deletion on either side carries over). For the track sheet, projects and plan, the newer version of each wins as a whole.
 
-Setup takes about two minutes. Follow the steps in the app's Google Sheet tab.
+Setup takes about two minutes on a computer. Follow the steps in the app's Google Sheet tab. Google's Apps Script editor doesn't work on phones, so a phone links differently: once a computer is linked, the Google Sheet tab shows a QR code (and a **Copy phone link** button). Scanning it opens the app on the phone already linked to the same sheet. The link carries the sheet's key after the `#`, which browsers never send to a server, and the app removes it from the address bar as soon as it has read it.
+
+`vendor/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 by Kazuhiko Arase (MIT licence).
 
 Platform names and links are starting points. Submission rules change, so check each outlet's current guidelines before you pitch.
