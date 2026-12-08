@@ -136,6 +136,14 @@ pre.code{white-space:pre;overflow-x:auto;background:var(--soft);padding:14px;fon
 .pills button{min-height:36px;padding:4px 10px;font-size:14px;border-color:var(--line)}
 .pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kw{display:grid;gap:8px;justify-items:start}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.row3 input{padding:9px 8px}
+#loudNote{margin:6px 0 0}
+.imp-src{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.imp-src textarea{min-height:90px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+#impOut table{font-size:14px}#impOut td button{white-space:nowrap}
+#impOut .err{color:var(--warn)}
+dialog.wide{width:min(760px,calc(100vw - 32px))}
 #moodNote{margin:6px 0 0}
 #moodNote b{color:var(--ink);font-weight:600}
 .m.sel{box-shadow:inset 3px 0 0 var(--acc);padding-left:16px;background:var(--soft)}
@@ -193,12 +201,21 @@ button.danger:hover{background:var(--warn);opacity:.88}
   <aside class="sheet" aria-label="Track sheet">
     <h2>Track sheet</h2>
     <p class="note" id="sampleNote">Filled with a sample track. Replace it with yours; everything saves in this browser.</p>
+    <div class="tools"><button type="button" id="impOpen">Import from spreadsheet</button></div>
     <label for="f-title">Track title</label><input id="f-title">
     <label for="f-artist">Artist name</label><input id="f-artist">
-    <div class="row2">
+    <div class="row3">
       <div><label for="f-len">Length</label><input id="f-len" placeholder="4:12"></div>
-      <div><label for="f-date">Release date</label><input id="f-date" type="date"></div>
+      <div><label for="f-bpm">BPM</label><input id="f-bpm" inputmode="decimal" placeholder="72"></div>
+      <div><label for="f-key">Key</label><input id="f-key" placeholder="A minor"></div>
     </div>
+    <div class="row3">
+      <div><label for="f-lufs" title="Integrated loudness">LUFS</label><input id="f-lufs" inputmode="decimal" placeholder="-14"></div>
+      <div><label for="f-peak" title="True peak in dBTP">True peak</label><input id="f-peak" inputmode="decimal" placeholder="-1"></div>
+      <div><label for="f-lra" title="Loudness range in LU">LRA</label><input id="f-lra" inputmode="decimal" placeholder="8"></div>
+    </div>
+    <p class="note" id="loudNote">Integrated loudness, true peak (dBTP) and loudness range (LU) from your meter.</p>
+    <label for="f-date">Release date</label><input id="f-date" type="date">
     <label for="f-link">Private listening link</label><input id="f-link" type="url">
     <label for="f-mood">Mood keywords</label>
     <div class="kw"><input id="f-mood" placeholder="foggy, melancholy, hopeful" autocomplete="off"><button type="button" id="moodGo">Recalculate</button></div>
@@ -279,7 +296,7 @@ button.danger:hover{background:var(--warn);opacity:.88}
             <div class="kw" style="margin-top:8px"><label for="gsUrl" style="margin:0">Web app URL</label><input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><button class="pri" type="button" id="linkGs">Link sheet</button></div></li>
         </ol>
       </div>
-      <p class="note">The script carries a private key made in this browser, and only this browser stores the link and key, never the website. Keep the URL to yourself. Linking to a sheet that already has data loads it into the app, and campaign rows from both are kept. After that, the newest edit of each campaign row wins, and the newer of the two versions wins for the track sheet, projects and plan. Start fresh also clears the linked sheet. If you ever change the script, deploy it again with <b>Manage deployments › Edit › New version</b> so the URL stays the same.</p>
+      <p class="note">The script carries a private key made in this browser, and only this browser stores the link and key, never the website. Keep the URL to yourself. Linking to a sheet that already has data loads it into the app, and campaign rows from both are kept. After that, the newest edit of each campaign row wins, and the newer of the two versions wins for the track sheet, projects and plan. Start fresh also clears the linked sheet. If you ever change the script, deploy it again with <b>Manage deployments › Edit › New version</b> so the URL stays the same. A sheet linked before BPM, key and loudness were added keeps working, but those fields reach it only after you paste in the current script and deploy a new version.</p>
       <details><summary>Show the script</summary><pre class="code" id="gsCode"></pre></details>
     </section>
 
@@ -292,7 +309,7 @@ button.danger:hover{background:var(--warn);opacity:.88}
           <h2 id="reelTitle"></h2>
           <div class="row2">
             <div><label for="r-len">Reel length</label><select id="r-len"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div>
-            <div><label for="r-bpm">Tempo in BPM (optional)</label><input id="r-bpm" type="number" min="40" max="200" inputmode="numeric" placeholder="Cuts follow the mood"></div>
+            <div><label for="r-bpm">Tempo in BPM (blank uses the track sheet)</label><input id="r-bpm" type="number" min="40" max="200" inputmode="numeric" placeholder="Cuts follow the mood"></div>
           </div>
           <div class="strip" id="strip" role="group" aria-label="Cut timeline"></div>
           <div class="ticks" id="ticks"></div>
@@ -319,8 +336,22 @@ button.danger:hover{background:var(--warn);opacity:.88}
     <div class="tools dlg"><button type="submit" value="cancel" class="pri" autofocus>Cancel</button><button type="submit" value="keep">Keep sheet, start fresh</button><button type="submit" value="all" class="danger">Erase app and sheet</button></div>
   </form>
 </dialog>
+<dialog id="impDlg" class="wide" aria-labelledby="impT">
+  <h2 id="impT">Import from a spreadsheet</h2>
+  <p>Load a track's details, BPM and loudness from your own catalogue. Columns are recognised by name, such as <i>Title</i>, <i>Artist</i>, <i>BPM</i> or <i>Tempo</i>, <i>Key</i>, <i>Integrated LUFS</i>, <i>True peak</i>, <i>LRA</i>, <i>Duration</i>, <i>Release date</i>, <i>Genre</i> and <i>Mood</i>, in any order. The file is read in this browser and never uploaded.</p>
+  <div class="imp-src">
+    <label for="impFile" style="margin:0">Excel (.xlsx), CSV, TSV, or a rekordbox or meter export</label>
+    <input id="impFile" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <label for="impPaste" style="margin:0">Or copy cells from Google Sheets, Excel or Numbers, header row included, and paste them here</label>
+    <textarea id="impPaste" placeholder="Title&#9;BPM&#9;LUFS&#10;Low Light Over the Highlands&#9;72&#9;-16.4"></textarea>
+    <div class="tools"><button type="button" id="impRead">Read pasted cells</button></div>
+  </div>
+  <div id="impOut" aria-live="polite"></div>
+  <form method="dialog" class="tools dlg"><button type="submit" value="close">Close</button></form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="lib/import.js"></script>
 <script>
 {
 const TAGS=["ambient","cinematic","neoclassical","post-rock","drone","dark ambient","piano","orchestral","electronic","lo-fi"];
@@ -370,7 +401,7 @@ const PJ0=()=>[
  {id:"machines",name:"Stoic Machines",themes:"machines, industry, metal, stillness",x:70,y:28},
  {id:"odonata",name:"Odonata",themes:"dragonflies, water, nature, macro, light",x:18,y:72}];
 const sample=()=>({sample:true,projects:PJ0(),reel:{len:30,bpm:"",p:null},
- track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",date:iso(addD(today(),24)),link:"",x:36,y:51,mood:"foggy, melancholy, hopeful, vast",tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
+ track:{title:"Low Light Over the Highlands",artist:"Partly Cloudy",len:"4:38",bpm:"72",key:"A minor",lufs:"-16.4",peak:"-1.3",lra:"9.1",date:iso(addD(today(),24)),link:"",x:36,y:51,mood:"foggy, melancholy, hopeful, vast",tags:["ambient","cinematic","piano","drone"],inst:"felt piano, bowed guitar, field recordings of wind",fans:"Ólafur Arnalds, Hammock, Stars of the Lid",story:"Written after a long drive through mountain villages at dusk, when the fog came down and everything went quiet."},
  rows:[
   {o:"Quiet Focus playlist",c:"curators",d:iso(addD(today(),-9)),s:"Sent"},
   {o:"Short film by a graduating director",c:"film",d:iso(addD(today(),-4)),s:"Replied"},
@@ -456,14 +487,14 @@ const pitch=()=>{
   editorial:`Mood: ${m}. Genre: ${tags}.${inst}${story}\n\nBest moment to hear it: late evening, headphones, a window. It belongs beside quiet cinematic and focus listening.${fans}`,
   playlist:`Subject: ${name}, for your playlist\n\n${hi}\n\nI've been listening to your playlist and think "${name}"${len} could sit well in it. It's ${m}: ${tags}.${inst}${story}${fans}${link}\n\nIf it isn't right, no reply needed.${sig}`,
   community:`Title: ${art} - ${name} [${tags}]${len}\n\nI made this ${m} piece.${inst}${story}\n\nHappy to answer anything about how it was made. What do you listen to in this space lately?`,
-  sync:`Subject: Instrumental for your catalogue: ${name}\n\n${hi}\n\nI write ${tags} instrumentals and would like to submit "${name}"${len}. It's ${m}, suited to reflective scenes, landscapes and quiet endings.${inst}\n\nI own the master and composition outright and can supply stems, a 60-second cut and a loop.${link}${sig}`,
+  sync:`Subject: Instrumental for your catalogue: ${name}\n\n${hi}\n\nI write ${tags} instrumentals and would like to submit "${name}"${len}. It's ${m}, suited to reflective scenes, landscapes and quiet endings.${inst}\n\nI own the master and composition outright and can supply stems, a 60-second cut and a loop.${techLine()}${link}${sig}`,
   film:`Subject: Free score for your short: ${name}\n\n${hi}\n\nI saw your work and the atmosphere stuck with me. I compose ${tags} music, and "${name}" is ${m}.${story}\n\nIf it fits a scene, you're welcome to use it free for festivals in exchange for a credit. I can also edit it to picture.${link}${sig}`,
-  game:`Subject: Atmospheric music for your game\n\n${hi}\n\nI've been following your devlog. My track "${name}" is ${m} (${tags}) and could work as an exploration or menu bed. I can supply a seamless loop and stems.${link}${sig}`,
+  game:`Subject: Atmospheric music for your game\n\n${hi}\n\nI've been following your devlog. My track "${name}" is ${m} (${tags}) and could work as an exploration or menu bed. I can supply a seamless loop and stems.${techLine()}${link}${sig}`,
   creators:`Subject: Music for your videos: ${name}\n\n${hi}\n\nYour videos have the slow, cinematic feel my music is written for. "${name}" is ${m}.${inst}\n\nYou're welcome to use it with a credit ("Music: ${art} - ${name}").${link}${sig}\n\n---\nCaption for your own post:\n${name}. ${m.charAt(0).toUpperCase()+m.slice(1)}.\n${hashtags}`,
   wellness:`Subject: Still music for practice and sleep\n\n${hi}\n\n"${name}" is a ${m} piece (${tags}) with no sudden swells.${inst} I can make a 20-minute extended version for meditation or sleep sessions.${link}${sig}`,
-  podcast:`Subject: Bed music for your episodes\n\n${hi}\n\nI make ${tags} music that sits under voice. "${name}" is ${m}, and I can cut 30- and 60-second beds from it.${link}${sig}`,
+  podcast:`Subject: Bed music for your episodes\n\n${hi}\n\nI make ${tags} music that sits under voice. "${name}" is ${m}, and I can cut 30- and 60-second beds from it.${techLine()}${link}${sig}`,
   press:`Subject: New release: ${art} - ${name}${rel}\n\n${hi}\n\n"${name}"${len}${rel}. ${m.charAt(0).toUpperCase()+m.slice(1)}; ${tags}.${inst}${story}${fans}${link}\n\nBio: ${art} makes cinematic, atmospheric music. Artwork and press photos on request.${sig}`,
-  radio:`Subject: For your show: ${name}\n\n${hi}\n\n"${name}"${len} is ${m}: ${tags}.${inst} Clean intro and fade; WAV available.${link}${sig}`,
+  radio:`Subject: For your show: ${name}\n\n${hi}\n\n"${name}"${len} is ${m}: ${tags}.${inst} Clean intro and fade; WAV available.${techLine()}${link}${sig}`,
   collab:`Subject: Your images, my music?\n\n${hi}\n\nYour work has the mood I write toward. "${name}" is ${m}. Would you make a piece of visual work to it, or let me score one of yours? We'd both post and tag each other.${link}${sig}`
  };
  $("pitchOut").textContent=(c.k==="editorial"?"Spotify for Artists pitch field (500 characters max):\n\n":"")+tpl[c.k];
@@ -510,7 +541,7 @@ $("plan").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){S.done[
 
 // ---------- sheet ----------
 $("tags").innerHTML=TAGS.map(t=>`<label class="chip"><input type="checkbox" value="${t}"><span>${t}</span></label>`).join("");
-const F={title:"f-title",artist:"f-artist",len:"f-len",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story",mood:"f-mood"};
+const F={title:"f-title",artist:"f-artist",len:"f-len",bpm:"f-bpm",key:"f-key",lufs:"f-lufs",peak:"f-peak",lra:"f-lra",date:"f-date",link:"f-link",x:"f-x",y:"f-y",inst:"f-inst",fans:"f-fans",story:"f-story",mood:"f-mood"};
 const fillSheet=()=>{for(const k in F)$(F[k]).value=S.track[k]??"";for(const c of $("tags").querySelectorAll("input"))c.checked=S.track.tags.includes(c.value);$("sampleNote").hidden=!S.sample};
 // ---------- mood keywords ----------
 const placeFromKw=()=>{const k=kwList();if(!k.length){$("moodNote").textContent="Type a few words first, separated by commas.";return}
@@ -522,6 +553,38 @@ const placeFromKw=()=>{const k=kwList();if(!k.length){$("moodNote").textContent=
 $("moodGo").addEventListener("click",placeFromKw);
 $("f-mood").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();placeFromKw()}});
 
+// ---------- tempo and loudness ----------
+const TI=window.TrackImport;
+const renderLoud=()=>{const T=S.track,n=TI&&TI.loudnessNote(T.lufs,T.peak);$("loudNote").textContent=n||"Integrated loudness, true peak (dBTP) and loudness range (LU) from your meter."};
+// a tempo outside the reel planner's 40 to 200 BPM reads as half or double time
+const reelBpm=()=>{let b=parseFloat(S.reel.bpm||S.track.bpm);if(!(b>0))return 0;while(b>200)b/=2;while(b<40)b*=2;return Math.round(b*10)/10};
+const techLine=()=>{const T=S.track,a=[T.bpm&&`${T.bpm} BPM`,T.key,T.lufs&&`${T.lufs} LUFS integrated`+(T.peak?`, ${T.peak} dBTP true peak`:""),T.lra&&`${T.lra} LU loudness range`].filter(Boolean);return a.length?`\nTech: ${a.join(", ")}.`:""};
+
+// ---------- spreadsheet import ----------
+const FLBL={title:"Title",artist:"Artist",bpm:"BPM",key:"Key",lufs:"LUFS",peak:"True peak",lra:"LRA",len:"Length",date:"Release date",link:"Link",mood:"Mood",tags:"Sound",inst:"Instruments",fans:"For fans of",story:"Story"};
+const renderImp=()=>{const L=S.lib;if(!L||!L.tracks.length){$("impOut").innerHTML="";return}
+ const cols=["title","artist","bpm","key","lufs","peak","len"].filter(f=>L.tracks.some(t=>t[f]));
+ $("impOut").innerHTML=`<p class="note">From <b>${esc(L.src)}</b>${L.sheet&&L.sheet!==L.src?`, sheet “${esc(L.sheet)}”`:""}: ${L.tracks.length} track${L.tracks.length>1?"s":""}. Read: ${L.matched.map(([f,h])=>`${esc(FLBL[f])} ← “${esc(h)}”`).join(", ")}.${L.ignored.length?` Not used: ${L.ignored.map(esc).join(", ")}.`:""}${L.skipped?` Skipped ${L.skipped} row${L.skipped>1?"s":""} with no title, BPM or loudness.`:""}</p>
+ <p class="note">A track with a different title replaces the track sheet (your artist name stays). Loading the track that's already on the sheet updates only the columns this spreadsheet has.</p>
+ <div class="scroll"><table><thead><tr>${cols.map(f=>`<th>${FLBL[f]}</th>`).join("")}<th></th></tr></thead><tbody>${L.tracks.map((t,i)=>`<tr>${cols.map(f=>`<td${f==="title"?"":' class="n"'}>${esc(t[f]||"")}</td>`).join("")}<td><button type="button" data-use="${i}">${t.title&&t.title===S.track.title?"Load again":"Use this track"}</button></td></tr>`).join("")}</tbody></table></div>`};
+const impShow=(res,src)=>{
+ if(!res||!res.tracks.length){$("impOut").innerHTML=`<p class="note err">${res?"The header was found, but no rows under it have a title, BPM or loudness.":"No header row was recognised. Make sure the first rows include column names such as Title, BPM and LUFS."}</p>`;return}
+ S.lib={src,sheet:res.sheet,matched:res.matched,ignored:res.ignored,skipped:res.skipped,tracks:res.tracks.slice(0,500)};save();renderImp()};
+const impErr=e=>{$("impOut").innerHTML=`<p class="note err">${esc(e.message||String(e))}</p>`};
+$("impOpen").addEventListener("click",()=>{if(!TI){toast("The importer (lib/import.js) didn't load");return}renderImp();$("impDlg").showModal()});
+$("impFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;$("impOut").innerHTML=`<p class="note">Reading ${esc(f.name)}…</p>`;
+ try{impShow(TI.extract(await TI.readFile(f)),f.name)}catch(x){impErr(x)}finally{e.target.value=""}});
+$("impRead").addEventListener("click",()=>{const t=$("impPaste").value;if(!t.trim()){$("impPaste").focus();return}
+ try{impShow(TI.extract([{name:"Pasted cells",rows:TI.parseDelimited(t)}]),"pasted cells")}catch(x){impErr(x)}});
+$("impOut").addEventListener("click",e=>{const i=e.target.dataset.use;if(i==null)return;const t=S.lib.tracks[i];
+ // another title is another track: start it clean (keeping the artist) so nothing from the old one carries over
+ const other=t.title&&t.title.trim().toLowerCase()!==(S.track.title||"").trim().toLowerCase(),T=other?{...blank(),artist:S.track.artist}:{...S.track};
+ for(const k in t){if(k==="tags"){const g=t.tags.split(", ").filter(x=>TAGS.includes(x));if(g.length)T.tags=g}else T[k]=t[k]}
+ // a new track starts with a fresh reel tempo, so the imported BPM drives the cuts
+ if(t.bpm)S.reel.bpm="";
+ S.track=T;S.sample=false;fillSheet();if(t.mood)placeFromKw();else refresh();
+ $("impDlg").close();toast(`Loaded ${t.title?"“"+t.title+"”":"the track"} from the spreadsheet`)});
+
 // ---------- photo reels ----------
 const mw=(x,y)=>`${x<35?"still":x<65?"slowly building":"tense"}, ${y<35?"nocturnal":y<65?"half-lit":"luminous"}`;
 const words=t=>new Set(String(t||"").toLowerCase().match(/[a-z]+/g)||[]);
@@ -530,7 +593,7 @@ const pjRanked=()=>S.projects.map(p=>({...p,s:pjScore(p)})).sort((a,b)=>b.s-a.s)
 const mmss=v=>{const t=Math.round(v);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
 const ROLE={Open:"Your widest, quietest frame. Let the first notes breathe.",Detail:"A close texture: hands, surfaces, water, grain.",Wide:"A place, or a figure small in the frame.",Peak:"The project's strongest image. Land it on the biggest swell.",Resolve:"An image with empty space. Fade out with the music."};
 let shotSel=0;
-const reelPlan=()=>{const T=S.track,L0=+S.reel.len||30,b=+S.reel.bpm,beat=b>=40&&b<=200;
+const reelPlan=()=>{const T=S.track,L0=+S.reel.len||30,b=reelBpm(),beat=b>=40&&b<=200;
  let bars=T.x<35?4:T.x<65?2:1,hold;
  if(beat){hold=bars*240/b;while(hold>7&&bars>1){bars/=2;hold/=2}while(hold<1.5){bars*=2;hold*=2}}else hold=4.5-T.x/100*3;
  const U=Math.max(4,Math.round(L0/hold)),n=beat?U-1:U,pk=Math.min(n-2,Math.round(n*.66));
@@ -546,7 +609,7 @@ const renderReels=()=>{
  if(!P){$("reelTitle").textContent="";$("strip").innerHTML="";$("shots").innerHTML="";$("phone").innerHTML="";$("capOut").textContent="";return}
  const plan=reelPlan();if(shotSel>=plan.shots.length)shotSel=0;
  $("reelTitle").textContent=`${P.name} × ${T.title||"your track"}`;
- $("r-len").value=String(plan.L0);if(document.activeElement!==$("r-bpm"))$("r-bpm").value=S.reel.bpm;
+ $("r-len").value=String(plan.L0);if(document.activeElement!==$("r-bpm"))$("r-bpm").value=S.reel.bpm;$("r-bpm").placeholder=S.track.bpm?`${S.track.bpm} from the track sheet`:"Cuts follow the mood";
  $("strip").innerHTML=plan.shots.map((x,i)=>`<button type="button" class="${x.role}" style="flex-grow:${x.dur.toFixed(2)}" data-shot="${i}" aria-pressed="${i===shotSel}" aria-label="Shot ${i+1}, ${x.role}, ${mmss(x.start)}">${i+1}</button>`).join("");
  $("ticks").innerHTML=`<span>0:00</span><span>${mmss(plan.L/2)}</span><span>${mmss(plan.L)}</span>`;
  $("pace").textContent=plan.b?`${plan.shots.length} photos. At ${plan.b} BPM, cut every ${plan.bars} bar${plan.bars>1?"s":""} (about ${plan.hold.toFixed(1)} seconds) so changes land on the downbeat; the peak holds for twice that. The reel runs ${plan.L.toFixed(1)} seconds so it ends on a bar line.`:`${plan.shots.length} photos, about ${plan.hold.toFixed(1)} seconds each: ${T.x<35?"long holds suit a still track":T.x<65?"a patient pace for a building track":"quicker cuts for a tense track"}. Add the BPM to land cuts on the beat.`;
@@ -569,7 +632,7 @@ $("r-len").addEventListener("change",e=>{S.reel.len=+e.target.value;save();rende
 $("r-bpm").addEventListener("input",e=>{S.reel.bpm=e.target.value;save();renderReels()});
 $("copyCap").addEventListener("click",()=>copy($("capOut").textContent,"Caption copied"));
 
-const refresh=()=>{drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();renderReels();save()};
+const refresh=()=>{renderLoud();drawMap();renderMatches();const v=$("p-ch").value;$("p-ch").innerHTML=chOpts();$("p-ch").value=v||ranked()[0].id;pitch();renderPlan();renderReels();save()};
 document.querySelector(".sheet").addEventListener("input",e=>{
  const k=Object.keys(F).find(k=>F[k]===e.target.id);
  if(k)S.track[k]=(k==="x"||k==="y")?+e.target.value:e.target.value;
@@ -585,9 +648,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("more").getAttrib
 $("acts").addEventListener("click",e=>{if(e.target.id==="copyData")closeMenu()});
 $("copyData").addEventListener("click",()=>copy(JSON.stringify(S),"Data copied: paste it somewhere safe as a backup"));
 let armed=false;
-const blank=()=>({title:"",artist:"",len:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""});
+const blank=()=>({title:"",artist:"",len:"",bpm:"",key:"",lufs:"",peak:"",lra:"",date:"",link:"",x:50,y:50,tags:[],inst:"",fans:"",story:"",mood:""});
 const wipe=markGone=>{if(markGone){for(const r of S.rows)if(r.id)SY.gone[r.id]=1;saveSY()}
- S={track:blank(),rows:[],done:{},projects:S.projects,reel:S.reel};armed=false;$("reset").textContent="Start fresh";fillSheet();refresh();renderRows()};
+ S={track:blank(),rows:[],done:{},projects:S.projects,reel:S.reel,lib:S.lib};armed=false;$("reset").textContent="Start fresh";fillSheet();refresh();renderRows()};
 $("reset").addEventListener("click",e=>{
  // data already written to a linked sheet: ask properly, because the sheet would be cleared too
  if(SY.url&&SY.at){const n=SY.ids.length,t=S.track.title;
@@ -656,7 +719,7 @@ $("fofOut").addEventListener("click",e=>{const b=e.target.closest("[data-fan]");
 $("f-fans").addEventListener("input",markPills);
 
 // ---------- Google Sheet sync ----------
-const GS_SRC="// Atmos Outreach: Google Sheet sync\n// Paste into Extensions > Apps Script of a Google Sheet you own, then\n// Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).\n// The app's Google Sheet tab gives you this script with your own key filled in.\nconst SECRET = '__SECRET__';\n\nconst TABS = {\n  Campaign: ['id', 'Outlet', 'Audience', 'Sent on', 'Status', 'Follow up', 'Updated'],\n  Track: ['Field', 'Value'],\n  Projects: ['id', 'Project', 'Themes', 'Calm to tense (0-100)', 'Dark to luminous (0-100)'],\n  Plan: ['Date', 'Step', 'Done', 'Key']\n};\nconst SECTIONS = { Track: 'track', Projects: 'projects', Plan: 'plan', Campaign: 'campaign' };\nconst TRACK_FIELDS = [\n  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['date', 'Release date (YYYY-MM-DD)'],\n  ['link', 'Listening link'], ['mood', 'Mood keywords'], ['x', 'Calm to tense (0-100)'],\n  ['y', 'Dark to luminous (0-100)'], ['tags', 'Sound tags'], ['inst', 'Instruments and textures'],\n  ['fans', 'For fans of'], ['story', 'Story']\n];\nconst STATUSES = ['Drafted', 'Sent', 'Replied', 'Placed', 'Passed'];\n\nfunction ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }\n\nfunction tab_(name) {\n  const ss = ss_();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n    const def = ss.getSheetByName('Sheet1');\n    if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);\n  }\n  return sh;\n}\n\nfunction meta_() {\n  let sh = ss_().getSheetByName('_sync');\n  if (!sh) {\n    sh = ss_().insertSheet('_sync');\n    sh.getRange(1, 1, 4, 2).setValues([['track', 0], ['projects', 0], ['plan', 0], ['campaign', 0]]);\n    sh.hideSheet();\n  }\n  return sh;\n}\n\nfunction getU_() {\n  const o = {};\n  meta_().getRange(1, 1, 4, 2).getValues().forEach(function (r) { o[r[0]] = Number(r[1]) || 0; });\n  return o;\n}\n\nfunction setU_(sec, t) {\n  const sh = meta_();\n  const names = sh.getRange(1, 1, 4, 1).getValues().map(function (r) { return r[0]; });\n  sh.getRange(names.indexOf(sec) + 1, 2).setValue(t);\n}\n\nfunction rows_(name) {\n  const sh = tab_(name);\n  const n = sh.getLastRow() - 1;\n  return n > 0 ? sh.getRange(2, 1, n, TABS[name].length).getDisplayValues() : [];\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction read_() {\n  const track = {};\n  rows_('Track').forEach(function (r) {\n    const f = TRACK_FIELDS.filter(function (f) { return f[1] === r[0]; })[0];\n    if (f) track[f[0]] = r[1];\n  });\n  const projects = rows_('Projects').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], name: r[1], themes: r[2], x: r[3], y: r[4] };\n  });\n  const plan = {};\n  rows_('Plan').forEach(function (r) { if (r[3]) plan[r[3]] = r[2] === 'TRUE'; });\n  const rows = rows_('Campaign').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], o: r[1], c: r[2], d: r[3], s: r[4], u: Number(r[6]) || 0 };\n  });\n  return { track: track, projects: projects, plan: plan, rows: rows, u: getU_(), now: Date.now() };\n}\n\nfunction write_(name, vals, textCols) {\n  const sh = tab_(name);\n  const w = TABS[name].length;\n  const last = sh.getLastRow();\n  if (last > 1) {\n    const old = sh.getRange(2, 1, last - 1, w);\n    old.clearContent();\n    old.clearDataValidations();\n  }\n  if (!vals.length) return;\n  textCols.forEach(function (c) { sh.getRange(2, c, vals.length, 1).setNumberFormat('@'); });\n  sh.getRange(2, 1, vals.length, w).setValues(vals.map(function (r) {\n    return r.map(function (v) { return v === null || v === undefined ? '' : v; });\n  }));\n}\n\nfunction decorate_(audiences) {\n  const c = tab_('Campaign');\n  c.getRange(2, 5, 500, 1).setDataValidation(\n    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());\n  if (audiences && audiences.length) {\n    c.getRange(2, 3, 500, 1).setDataValidation(\n      SpreadsheetApp.newDataValidation().requireValueInList(audiences, true).setAllowInvalid(true).build());\n  }\n  c.hideColumns(1); c.hideColumns(7);\n  c.setColumnWidth(2, 260); c.setColumnWidth(3, 240);\n  const p = tab_('Projects'); p.hideColumns(1); p.setColumnWidth(2, 200); p.setColumnWidth(3, 320);\n  const t = tab_('Track'); t.setColumnWidth(1, 220); t.setColumnWidth(2, 460);\n  const pl = tab_('Plan'); pl.hideColumns(4); pl.setColumnWidth(2, 360);\n  const n = pl.getLastRow() - 1;\n  if (n > 0) pl.getRange(2, 3, n, 1).insertCheckboxes();\n}\n\nfunction doGet(e) {\n  if (!e || !e.parameter || e.parameter.key !== SECRET) return out_({ error: 'bad key' });\n  return out_(read_());\n}\n\nfunction doPost(e) {\n  let b;\n  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad json' }); }\n  if (b.key !== SECRET) return out_({ error: 'bad key' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const d = b.data, now = Date.now();\n    write_('Track', TRACK_FIELDS.map(function (f) {\n      const v = d.track[f[0]];\n      return [f[1], Array.isArray(v) ? v.join(', ') : String(v === undefined || v === null ? '' : v)];\n    }), [2]);\n    write_('Projects', d.projects.map(function (p) { return [p.id, p.name, p.themes, p.x, p.y]; }), [1, 2, 3]);\n    write_('Plan', d.plan.map(function (p) { return [p.date, p.step, p.done, p.key]; }), [1, 2, 4]);\n    write_('Campaign', d.rows.map(function (r) { return [r.id, r.o, r.c, r.d, r.s, r.f, r.u]; }), [1, 2, 3, 4, 6]);\n    ['track', 'projects', 'plan', 'campaign'].forEach(function (s) { setU_(s, now); });\n    decorate_(d.audiences);\n    return out_({ ok: true, now: now });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n// Runs automatically when you edit the sheet by hand, so the app knows what changed.\nfunction onEdit(e) {\n  const sh = e.range.getSheet();\n  const sec = SECTIONS[sh.getName()];\n  if (!sec || e.range.getRow() < 2) return;\n  const now = Date.now();\n  if (sec === 'campaign') {\n    for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) sh.getRange(r, 7).setValue(now);\n  }\n  setU_(sec, now);\n}\n";
+const GS_SRC="// Atmos Outreach: Google Sheet sync\n// Paste into Extensions > Apps Script of a Google Sheet you own, then\n// Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).\n// The app's Google Sheet tab gives you this script with your own key filled in.\nconst SECRET = '__SECRET__';\n\nconst TABS = {\n  Campaign: ['id', 'Outlet', 'Audience', 'Sent on', 'Status', 'Follow up', 'Updated'],\n  Track: ['Field', 'Value'],\n  Projects: ['id', 'Project', 'Themes', 'Calm to tense (0-100)', 'Dark to luminous (0-100)'],\n  Plan: ['Date', 'Step', 'Done', 'Key']\n};\nconst SECTIONS = { Track: 'track', Projects: 'projects', Plan: 'plan', Campaign: 'campaign' };\nconst TRACK_FIELDS = [\n  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['bpm', 'Tempo (BPM)'], ['key', 'Key'],\n  ['lufs', 'Integrated loudness (LUFS)'], ['peak', 'True peak (dBTP)'], ['lra', 'Loudness range (LU)'],\n  ['date', 'Release date (YYYY-MM-DD)'],\n  ['link', 'Listening link'], ['mood', 'Mood keywords'], ['x', 'Calm to tense (0-100)'],\n  ['y', 'Dark to luminous (0-100)'], ['tags', 'Sound tags'], ['inst', 'Instruments and textures'],\n  ['fans', 'For fans of'], ['story', 'Story']\n];\nconst STATUSES = ['Drafted', 'Sent', 'Replied', 'Placed', 'Passed'];\n\nfunction ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }\n\nfunction tab_(name) {\n  const ss = ss_();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');\n    sh.setFrozenRows(1);\n    const def = ss.getSheetByName('Sheet1');\n    if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);\n  }\n  return sh;\n}\n\nfunction meta_() {\n  let sh = ss_().getSheetByName('_sync');\n  if (!sh) {\n    sh = ss_().insertSheet('_sync');\n    sh.getRange(1, 1, 4, 2).setValues([['track', 0], ['projects', 0], ['plan', 0], ['campaign', 0]]);\n    sh.hideSheet();\n  }\n  return sh;\n}\n\nfunction getU_() {\n  const o = {};\n  meta_().getRange(1, 1, 4, 2).getValues().forEach(function (r) { o[r[0]] = Number(r[1]) || 0; });\n  return o;\n}\n\nfunction setU_(sec, t) {\n  const sh = meta_();\n  const names = sh.getRange(1, 1, 4, 1).getValues().map(function (r) { return r[0]; });\n  sh.getRange(names.indexOf(sec) + 1, 2).setValue(t);\n}\n\nfunction rows_(name) {\n  const sh = tab_(name);\n  const n = sh.getLastRow() - 1;\n  return n > 0 ? sh.getRange(2, 1, n, TABS[name].length).getDisplayValues() : [];\n}\n\nfunction out_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction read_() {\n  const track = {};\n  rows_('Track').forEach(function (r) {\n    const f = TRACK_FIELDS.filter(function (f) { return f[1] === r[0]; })[0];\n    if (f) track[f[0]] = r[1];\n  });\n  const projects = rows_('Projects').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], name: r[1], themes: r[2], x: r[3], y: r[4] };\n  });\n  const plan = {};\n  rows_('Plan').forEach(function (r) { if (r[3]) plan[r[3]] = r[2] === 'TRUE'; });\n  const rows = rows_('Campaign').filter(function (r) { return r[1]; }).map(function (r) {\n    return { id: r[0], o: r[1], c: r[2], d: r[3], s: r[4], u: Number(r[6]) || 0 };\n  });\n  return { track: track, projects: projects, plan: plan, rows: rows, u: getU_(), now: Date.now() };\n}\n\nfunction write_(name, vals, textCols) {\n  const sh = tab_(name);\n  const w = TABS[name].length;\n  const last = sh.getLastRow();\n  if (last > 1) {\n    const old = sh.getRange(2, 1, last - 1, w);\n    old.clearContent();\n    old.clearDataValidations();\n  }\n  if (!vals.length) return;\n  textCols.forEach(function (c) { sh.getRange(2, c, vals.length, 1).setNumberFormat('@'); });\n  sh.getRange(2, 1, vals.length, w).setValues(vals.map(function (r) {\n    return r.map(function (v) { return v === null || v === undefined ? '' : v; });\n  }));\n}\n\nfunction decorate_(audiences) {\n  const c = tab_('Campaign');\n  c.getRange(2, 5, 500, 1).setDataValidation(\n    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());\n  if (audiences && audiences.length) {\n    c.getRange(2, 3, 500, 1).setDataValidation(\n      SpreadsheetApp.newDataValidation().requireValueInList(audiences, true).setAllowInvalid(true).build());\n  }\n  c.hideColumns(1); c.hideColumns(7);\n  c.setColumnWidth(2, 260); c.setColumnWidth(3, 240);\n  const p = tab_('Projects'); p.hideColumns(1); p.setColumnWidth(2, 200); p.setColumnWidth(3, 320);\n  const t = tab_('Track'); t.setColumnWidth(1, 220); t.setColumnWidth(2, 460);\n  const pl = tab_('Plan'); pl.hideColumns(4); pl.setColumnWidth(2, 360);\n  const n = pl.getLastRow() - 1;\n  if (n > 0) pl.getRange(2, 3, n, 1).insertCheckboxes();\n}\n\nfunction doGet(e) {\n  if (!e || !e.parameter || e.parameter.key !== SECRET) return out_({ error: 'bad key' });\n  return out_(read_());\n}\n\nfunction doPost(e) {\n  let b;\n  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad json' }); }\n  if (b.key !== SECRET) return out_({ error: 'bad key' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const d = b.data, now = Date.now();\n    write_('Track', TRACK_FIELDS.map(function (f) {\n      const v = d.track[f[0]];\n      return [f[1], Array.isArray(v) ? v.join(', ') : String(v === undefined || v === null ? '' : v)];\n    }), [2]);\n    write_('Projects', d.projects.map(function (p) { return [p.id, p.name, p.themes, p.x, p.y]; }), [1, 2, 3]);\n    write_('Plan', d.plan.map(function (p) { return [p.date, p.step, p.done, p.key]; }), [1, 2, 4]);\n    write_('Campaign', d.rows.map(function (r) { return [r.id, r.o, r.c, r.d, r.s, r.f, r.u]; }), [1, 2, 3, 4, 6]);\n    ['track', 'projects', 'plan', 'campaign'].forEach(function (s) { setU_(s, now); });\n    decorate_(d.audiences);\n    return out_({ ok: true, now: now });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\n// Runs automatically when you edit the sheet by hand, so the app knows what changed.\nfunction onEdit(e) {\n  const sh = e.range.getSheet();\n  const sec = SECTIONS[sh.getName()];\n  if (!sec || e.range.getRow() < 2) return;\n  const now = Date.now();\n  if (sec === 'campaign') {\n    for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) sh.getRange(r, 7).setValue(now);\n  }\n  setU_(sec, now);\n}\n";
 let SY={url:"",secret:"",at:0,ids:[],gone:{},h:{}};
 try{Object.assign(SY,JSON.parse(localStorage.getItem("atmos-sync")||"{}"))}catch(e){}
 if(!SY.secret){const a=new Uint8Array(16);crypto.getRandomValues(a);SY.secret=[...a].map(b=>b.toString(16).padStart(2,"0")).join("")}

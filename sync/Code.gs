@@ -12,7 +12,9 @@ const TABS = {
 };
 const SECTIONS = { Track: 'track', Projects: 'projects', Plan: 'plan', Campaign: 'campaign' };
 const TRACK_FIELDS = [
-  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['date', 'Release date (YYYY-MM-DD)'],
+  ['title', 'Track title'], ['artist', 'Artist'], ['len', 'Length'], ['bpm', 'Tempo (BPM)'], ['key', 'Key'],
+  ['lufs', 'Integrated loudness (LUFS)'], ['peak', 'True peak (dBTP)'], ['lra', 'Loudness range (LU)'],
+  ['date', 'Release date (YYYY-MM-DD)'],
   ['link', 'Listening link'], ['mood', 'Mood keywords'], ['x', 'Calm to tense (0-100)'],
   ['y', 'Dark to luminous (0-100)'], ['tags', 'Sound tags'], ['inst', 'Instruments and textures'],
   ['fans', 'For fans of'], ['story', 'Story']
